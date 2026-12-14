@@ -410,35 +410,74 @@ function yardMap() {
   return s;
 }
 
-/* ---------- РІВЕНЬ 1: БУДИНОК (тимчасовий план) ---------- */
+/* ---------- РІВЕНЬ 1: БУДИНОК (за планом) ---------- */
+// координати меблів узяті прямо з плану (пікселі картинки) і перераховуються в карту
+const HX = v => 40 + (v - 222) * .465, HY = v => 30 + (v - 205) * .465, HK = .465;
+function hR(x1, y1, x2, y2, f, extra = "") { return `<rect x="${HX(x1)}" y="${HY(y1)}" width="${(x2 - x1) * HK}" height="${(y2 - y1) * HK}" rx="3" fill="${f}" stroke="${INK}" stroke-width="2.5" ${extra}/>`; }
+function hWallH(y, x1, x2, gaps = []) { let d = "", c = x1; for (const [a, b] of gaps) { d += `M${HX(c)} ${HY(y)}H${HX(a)}`; c = b; } return d + `M${HX(c)} ${HY(y)}H${HX(x2)}`; }
+function hWallV(x, y1, y2, gaps = []) { let d = "", c = y1; for (const [a, b] of gaps) { d += `M${HX(x)} ${HY(c)}V${HY(a)}`; c = b; } return d + `M${HX(x)} ${HY(c)}V${HY(y2)}`; }
+function hWardrobe(x1, y1, x2, y2, c = "#c8862e") {
+  const vert = (y2 - y1) > (x2 - x1), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return hR(x1, y1, x2, y2, c) + (vert
+    ? `<path d="M${HX(x1)} ${HY(my)}H${HX(x2)}" stroke="${INK}" stroke-width="1.5" opacity=".5"/><circle cx="${HX(mx)}" cy="${HY(my) - 5}" r="1.8" fill="${INK}"/><circle cx="${HX(mx)}" cy="${HY(my) + 5}" r="1.8" fill="${INK}"/>`
+    : `<path d="M${HX(mx)} ${HY(y1)}V${HY(y2)}" stroke="${INK}" stroke-width="1.5" opacity=".5"/><circle cx="${HX(mx) - 5}" cy="${HY(my)}" r="1.8" fill="${INK}"/><circle cx="${HX(mx) + 5}" cy="${HY(my)}" r="1.8" fill="${INK}"/>`);
+}
+function hBed(x1, y1, x2, y2, c, side) {
+  let s = hR(x1, y1, x2, y2, c);
+  const w = (x2 - x1), h = (y2 - y1);
+  if (side === "t") { const ph = Math.min(70, h * .25); s += hR(x1 + w * .08, y1 + 12, x1 + w * .46, y1 + 12 + ph, "#fff6d6") + hR(x1 + w * .54, y1 + 12, x1 + w * .92, y1 + 12 + ph, "#fff6d6") + hR(x1 + 8, y1 + ph + 30, x2 - 8, y2 - 8, "#ff8fb1"); }
+  else { const pw = Math.min(70, w * .25); s += hR(x1 + 12, y1 + h * .1, x1 + 12 + pw, y1 + h * .47, "#fff6d6") + hR(x1 + 12, y1 + h * .53, x1 + 12 + pw, y1 + h * .9, "#fff6d6") + hR(x1 + pw + 30, y1 + 8, x2 - 8, y2 - 8, "#c3a6ff"); }
+  return s;
+}
 function houseMap() {
-  let s = DEFS + `<rect width="1000" height="640" fill="url(#grass)"/>
-  <rect x="80" y="60" width="840" height="520" rx="10" fill="#f3e1c0"/>
-  <rect x="86" y="66" width="334" height="274" fill="url(#check)"/>
-  <rect x="420" y="66" width="494" height="274" fill="url(#wood)"/>
-  <rect x="86" y="340" width="244" height="234" fill="url(#tiles)"/>
-  <rect x="330" y="340" width="150" height="234" fill="url(#blue)"/>
-  <rect x="480" y="340" width="434" height="234" fill="url(#carpet)"/>`;
-  // кухня
-  s += `<rect x="92" y="70" width="320" height="40" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="150" cy="90" r="11" fill="#555" stroke="${INK}" stroke-width="2"/><circle cx="182" cy="90" r="11" fill="#555" stroke="${INK}" stroke-width="2"/><rect x="250" y="78" width="50" height="24" rx="8" fill="#9ad8f2" stroke="${INK}" stroke-width="2.5"/>
-  <rect x="92" y="120" width="50" height="80" rx="6" fill="#e0f2ff" stroke="${INK}" stroke-width="3"/><line x1="92" y1="150" x2="142" y2="150" stroke="${INK}" stroke-width="2"/>
-  <circle cx="230" cy="250" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/><circle cx="330" cy="250" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/><circle cx="280" cy="200" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/><circle cx="280" cy="300" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/>
-  <circle cx="280" cy="250" r="44" fill="#e3a869" stroke="${INK}" stroke-width="3.5"/>` + emo(266, 242, "🍰", 24) + emo(296, 262, "☕", 18);
-  // вітальня
-  s += `<ellipse cx="665" cy="200" rx="130" ry="64" fill="#ffd6e0" stroke="${INK}" stroke-width="3"/><ellipse cx="665" cy="200" rx="100" ry="44" fill="none" stroke="#ff8fb1" stroke-width="3" stroke-dasharray="8 6"/>
-  <rect x="595" y="70" width="140" height="16" rx="4" fill="#2b2d42" stroke="${INK}" stroke-width="3"/>
-  <rect x="560" y="276" width="210" height="50" rx="14" fill="#5bc0eb" stroke="${INK}" stroke-width="3.5"/><rect x="575" y="282" width="56" height="30" rx="8" fill="#8fd8f7"/><rect x="637" y="282" width="56" height="30" rx="8" fill="#8fd8f7"/><rect x="699" y="282" width="56" height="30" rx="8" fill="#8fd8f7"/>`
-    + emo(868, 125, "🎄", 72) + emo(845, 200, "🎁", 26) + emo(890, 205, "🎁", 22) + emo(452, 95, "🪴", 36);
-  // коридор, ванна, спальня
-  s += `<rect x="110" y="560" width="80" height="14" rx="4" fill="#ef476f" stroke="${INK}" stroke-width="2"/>` + emo(290, 380, "🧥", 28) + emo(300, 545, "👟", 22);
-  s += `<rect x="340" y="352" width="128" height="62" rx="26" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="352" y="362" width="104" height="42" rx="18" fill="#9ad8f2"/>` + emo(404, 383, "🦆", 20) + `<circle cx="365" cy="530" r="18" fill="#fff" stroke="${INK}" stroke-width="3"/>` + emo(445, 530, "🧴", 22);
-  s += `<rect x="760" y="380" width="140" height="160" rx="10" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="770" y="388" width="50" height="34" rx="10" fill="#ffe8a3" stroke="${INK}" stroke-width="2.5"/><rect x="840" y="388" width="50" height="34" rx="10" fill="#ffe8a3" stroke="${INK}" stroke-width="2.5"/><rect x="764" y="436" width="132" height="100" rx="8" fill="#ff8fb1" stroke="${INK}" stroke-width="3"/>
-  <rect x="500" y="352" width="120" height="34" rx="4" fill="#a0693a" stroke="${INK}" stroke-width="3"/><line x1="560" y1="352" x2="560" y2="386" stroke="${INK}" stroke-width="2"/>` + emo(720, 400, "🧸", 28) + cat(560, 505, 1.15);
-  // стіни
-  s += `<rect x="80" y="60" width="840" height="520" rx="10" fill="none" stroke="${INK}" stroke-width="12"/>
-  <g stroke="${INK}" stroke-width="9" stroke-linecap="round"><path d="M420 60V160M420 230V340"/><path d="M80 340H180M260 340H600M680 340H920"/><path d="M330 340V440M330 500V580"/><path d="M480 340V580"/></g>
-  <rect x="112" y="574" width="76" height="14" fill="#f3e1c0"/><path d="M112 580 A76 76 0 0 1 188 580" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/>`;
-  s += label(170, 410, "Коридор", 14) + label(405, 470, "Ванна", 14) + label(830, 560, "Спальня", 14) + label(150, 610, "вхід ↓", 12, "#ffe8a3");
+  let s = DEFS + `<rect width="1000" height="640" fill="url(#grass)"/>`;
+  // підлога
+  s += [[222, 205, 947, 688, "url(#check)"], [947, 205, 1392, 688, "url(#blue)"], [1392, 205, 2200, 688, "url(#wood)"], [222, 688, 1435, 878, "url(#tiles)"],
+        [222, 878, 712, 1475, "url(#tiles)"], [712, 878, 1435, 1475, "url(#carpet)"], [1435, 688, 2200, 1475, "url(#wood)"]]
+    .map(([a, b, c, d, f]) => `<rect x="${HX(a)}" y="${HY(b)}" width="${(c - a) * HK}" height="${(d - b) * HK}" fill="${f}"/>`).join("");
+  // КУХНЯ
+  s += hR(290, 215, 940, 325, "#c8862e") + hR(820, 325, 940, 552, "#c8862e");
+  for (let x = 330; x < 820; x += 70) s += `<circle cx="${HX(x)}" cy="${HY(300)}" r="2" fill="${INK}"/>`;
+  s += `<circle cx="${HX(450)}" cy="${HY(262)}" r="9" fill="#555" stroke="${INK}" stroke-width="2"/><circle cx="${HX(530)}" cy="${HY(262)}" r="9" fill="#555" stroke="${INK}" stroke-width="2"/><rect x="${HX(640)}" y="${HY(235)}" width="40" height="22" rx="7" fill="#9ad8f2" stroke="${INK}" stroke-width="2"/>`;
+  s += hR(818, 552, 943, 680, "#fffbe0") + `<path d="M${HX(830)} ${HY(600)}H${HX(930)}" stroke="${INK}" stroke-width="2"/>`;
+  s += hR(232, 350, 290, 688, "#ef7a30") + hR(232, 628, 378, 688, "#ef7a30") + hR(240, 400, 284, 500, "#ffa463") + hR(240, 520, 284, 620, "#ffa463");
+  s += hR(300, 370, 395, 595, "#ef7a30", 'stroke-width="3.5"') + emo(HX(348), HY(450), "🍰", 18) + emo(HX(348), HY(530), "☕", 14);
+  // ВАННА
+  s += hR(955, 213, 1230, 355, "#ffff66") + emo(HX(1092), HY(284), "🚿", 26);
+  s += hR(1250, 218, 1366, 305, "#fff") + `<circle cx="${HX(1308)}" cy="${HY(262)}" r="12" fill="#9ad8f2" stroke="${INK}" stroke-width="2.5"/>`;
+  s += hR(960, 370, 1000, 450, "#fff") + `<ellipse cx="${HX(980)}" cy="${HY(420)}" rx="6" ry="9" fill="#e0f2ff" stroke="${INK}" stroke-width="1.5"/>`;
+  s += hR(960, 465, 1000, 548, "#fff") + `<ellipse cx="${HX(980)}" cy="${HY(512)}" rx="5" ry="8" fill="#e0f2ff" stroke="${INK}" stroke-width="1.5"/>`;
+  s += hR(960, 598, 1000, 680, "#fff") + hR(1255, 370, 1380, 542, "#fff") + emo(HX(1318), HY(456), "🧴", 18);
+  s += hR(1255, 570, 1380, 680, "#fff") + hR(1268, 583, 1367, 667, "#d6d6d6");
+  // СПАЛЬНЯ (вгорі праворуч)
+  s += hWardrobe(1397, 218, 1520, 673) + hR(1753, 218, 2038, 248, "#2b2d42") + hWardrobe(2083, 222, 2190, 283);
+  s += hBed(1740, 399, 2118, 676, "#744c17", "t") + hR(1676, 618, 1740, 680, "#c8862e") + hR(2125, 608, 2190, 670, "#c8862e");
+  // КОРИДОР і закуток
+  s += hR(232, 697, 292, 733, "#fff") + hR(232, 808, 378, 870, "#2b2d42") + hR(840, 697, 933, 735, "#c5d146");
+  // ПЕРЕДПОКІЙ (вхід)
+  s += hWardrobe(235, 900, 478, 1068, "#4aa3d8") + hR(237, 1108, 286, 1278, "#2b2d42") + hR(235, 1298, 357, 1465, "#4aa3d8") + emo(HX(296), HY(1380), "👟", 16) + hWardrobe(612, 890, 708, 1465, "#4aa3d8");
+  // КІМНАТА (внизу посередині)
+  s += hR(729, 890, 870, 1006, "#fff") + `<path d="M${HX(745)} ${HY(940)}H${HX(855)}" stroke="${INK}" stroke-width="2"/>`;
+  s += hR(729, 1018, 814, 1170, "#f2c440") + hWardrobe(1045, 890, 1421, 1060) + hBed(729, 1182, 1108, 1457, "#744c17", "l");
+  s += `<ellipse cx="${HX(1297)}" cy="${HY(1352)}" rx="${108 * HK}" ry="${95 * HK}" fill="#f2c440" stroke="${INK}" stroke-width="3"/><ellipse cx="${HX(1297)}" cy="${HY(1352)}" rx="${70 * HK}" ry="${60 * HK}" fill="#ffe08a" stroke="${INK}" stroke-width="1.5"/>`;
+  // ВІТАЛЬНЯ (праворуч)
+  s += hR(1817, 697, 2200, 868, "#c8862e") + hR(2075, 860, 2200, 953, "#c8862e") + `<path d="M${HX(2008)} ${HY(697)}V${HY(868)}" stroke="${INK}" stroke-width="1.5" opacity=".5"/>`;
+  s += hBed(2077, 955, 2196, 1243, "#a36b22", "t") + hR(1445, 902, 1568, 1143, "#5a1209") + hR(1455, 925, 1500, 1020, "#7d2a1d") + hR(1455, 1030, 1500, 1125, "#7d2a1d");
+  s += hR(1451, 1165, 1584, 1330, "#2b2d42") + hBed(1451, 1360, 1780, 1470, "#a36b22", "l");
+  s += hR(1910, 1347, 2200, 1478, "#c8862e") + hR(2075, 1272, 2200, 1347, "#c8862e") + emo(HX(1660), HY(790), "🎄", 50) + emo(HX(1730), HY(860), "🎁", 20);
+  // стіни (фіолетове на плані = двері, тут проходи)
+  s += `<g stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"><path d="${[
+    hWallH(688, 222, 2200, [[515, 637], [1127, 1249], [1553, 1676]]),
+    hWallV(947, 205, 688), hWallV(1392, 205, 688),
+    hWallV(385, 688, 878, [[740, 800]]),
+    hWallH(878, 222, 1435, [[483, 605], [886, 1008]]),
+    hWallV(1435, 688, 1475, [[738, 828]]),
+    hWallV(712, 878, 1475)].join("")}"/></g>`;
+  s += `<rect x="${HX(222)}" y="${HY(205)}" width="${1978 * HK}" height="${1270 * HK}" rx="6" fill="none" stroke="${INK}" stroke-width="11"/>`;
+  s += `<rect x="${HX(483)}" y="${HY(1475) - 7}" width="${122 * HK}" height="14" fill="#c77dff" stroke="${INK}" stroke-width="2.5"/>`;
+  s += label(HX(1170), 22, "Ванна", 13) + label(HX(1040), HY(783), "Коридор", 12)
+     + label(HX(420), HY(1080), "Передпокій", 12) + label(HX(950), HY(1100), "Кімната", 12) + label(HX(544), 628, "вхід ↓", 11, "#ffe8a3");
+  s += cat(HX(1297), HY(1345), .9);
   return s;
 }
 
@@ -461,9 +500,9 @@ function cellarMap() {
 
 /* ---------- РІВНІ ---------- */
 const LEVELS = [
-  { name: "Будинок", icon: "🏠", map: houseMap, start: [200, 495],
+  { name: "Будинок", icon: "🏠", map: houseMap, start: [190, 560],
     intro: "Ходять чутки, що в нашому господарстві сховано справжній скарб! 💎 Почнімо пошуки вдома. Перше випробування чекає на кухні.",
-    spots: [{ t: 0, x: 300, y: 205, label: "Кухня" }, { t: 1, x: 690, y: 205, label: "Вітальня" }, { t: 2, x: 655, y: 465, label: "Спальня" }] },
+    spots: [{ t: 0, x: 215, y: 160, label: "Кухня" }, { t: 1, x: 770, y: 450, label: "Вітальня" }, { t: 2, x: 700, y: 130, label: "Спальня" }] },
   { name: "Подвір'я", icon: "🌳", map: yardMap, start: [542, 335],
     intro: "У будинку скарбу немає... Зате на столі лежала записка: «Шукай на подвір'ї!» Виходимо через крильце надвір. 🌞",
     spots: [{ t: 3, x: 340, y: 140, label: "Сарай" }, { t: 4, x: 300, y: 262, label: "Турнік" }, { t: 5, x: 104, y: 420, label: "Садок" }, { t: 6, x: 233, y: 505, label: "Вольєр" }] },
