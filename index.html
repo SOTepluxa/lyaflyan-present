@@ -545,7 +545,14 @@ function cellarMap() {
   [[680, 40, 200, 150], [900, 40, 160, 150], [1080, 40, 220, 150], [1320, 40, 180, 150], [1880, 40, 220, 150], [2120, 40, 230, 150],
    [680, 560, 180, 170], [880, 600, 200, 130], [1100, 560, 160, 170], [1880, 560, 200, 170], [2100, 520, 250, 210], [2160, 260, 190, 220], [700, 260, 150, 200]]
     .forEach(([x, y, w, h], k) => s += cBox(x, y, w, h, k % 3 ? "#c9a26b" : "#b8894f"));
-  s += `<g transform="translate(${CX(1650)},${CY(430)})"><ellipse cx="0" cy="34" rx="46" ry="8" fill="rgba(0,0,0,.35)"/><rect x="-44" y="-8" width="88" height="42" rx="5" fill="#a0522d" stroke="${INK}" stroke-width="3.5"/><path d="M-44 -8 Q0 -40 44 -8Z" fill="#cd853f" stroke="${INK}" stroke-width="3.5"/><rect x="-6" y="-30" width="12" height="64" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/><rect x="-7" y="2" width="14" height="14" rx="2" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/></g>`;
+  // згорнутий садовий шланг (тут записка)
+  s += `<g transform="translate(${CX(1650)},${CY(430)})"><ellipse cx="0" cy="30" rx="44" ry="8" fill="rgba(0,0,0,.3)"/>
+    <circle r="34" fill="none" stroke="${INK}" stroke-width="13"/><circle r="34" fill="none" stroke="#3fae49" stroke-width="8"/>
+    <circle r="23" fill="none" stroke="${INK}" stroke-width="13"/><circle r="23" fill="none" stroke="#56c45f" stroke-width="8"/>
+    <circle r="12" fill="none" stroke="${INK}" stroke-width="12"/><circle r="12" fill="none" stroke="#3fae49" stroke-width="7"/>
+    <path d="M30 16 Q58 30 70 10" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M30 16 Q58 30 70 10" fill="none" stroke="#56c45f" stroke-width="7" stroke-linecap="round"/>
+    <rect x="64" y="-8" width="14" height="22" rx="4" transform="rotate(25 71 3)" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/>
+    <path d="M-20 -20 Q-10 -30 4 -28" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></g>`;
   // гараж (внизу)
   [[1720, 800, 200, 140], [1940, 800, 200, 140], [2160, 800, 200, 140], [1830, 960, 200, 120], [2160, 960, 200, 120]].forEach(([x, y, w, h], k) => s += cBox(x, y, w, h, k % 2 ? "#b8894f" : "#c9a26b"));
   s += emo(CX(900), CY(1300), "🚲", 50) + emo(CX(1250), CY(900), "🧰", 30) + emo(CX(600), CY(1100), "🪣", 26) + emo(CX(2300), CY(1400), "🕸️", 36) + emo(CX(250), CY(1000), "🐭", 18) + emo(CX(560), CY(60), "🕸️", 30);
@@ -571,7 +578,7 @@ const LEVELS = [
     spots: [{ t: 3, x: 340, y: 140, label: "Сарай" }, { t: 4, x: 300, y: 262, label: "Турнік" }, { t: 5, x: 104, y: 420, label: "Садок" }, { t: 6, x: 233, y: 505, label: "Вольєр" }] },
   { name: "Підвал", icon: "🕯️", map: cellarMap, start: [215, 570], dark: true,
     intro: "Песик привів тебе до входу в підвал... Скарб у ПІДВАЛІ! Там темно, тож світи ліхтариком (води мишкою або пальцем). 🔦",
-    spots: [{ t: 7, x: 118, y: 160, label: "Полиці з банками" }, { t: 8, x: 600, y: 190, label: "Стара скриня" }] },
+    spots: [{ t: 7, x: 118, y: 160, label: "Полиці з банками" }, { t: 8, x: 600, y: 190, label: "Шланг" }] },
 ];
 
 /* ---------- 9 ЗАВДАНЬ ---------- */
@@ -773,7 +780,7 @@ const TASKS = [
 
   { level: 2, loc: "Полиці з банками", title: "Ліхтарик у темряві",
     intro: "Між банками з огірками хтось заховав три речі. Свіч ліхтариком і натисни на кожну, коли знайдеш!",
-    win: "Ключ, свічка і записка знайдені! У записці сказано: «Скриня в кутку» 📜",
+    win: "Ключ, свічка і записка знайдені! У записці сказано: «Шукай шланг серед ящиків» 📜",
     render(el, done, ctx) {
       const tg = [{ e: "🗝️", n: "ключ" }, { e: "🕯️", n: "свічку" }, { e: "📜", n: "записку" }];
       const junk = ["🫙", "🫙", "🫙", "📦", "🕸️", "🥔", "🧹", "🪣", "🐭", "🥫", "🫙", "📦", "🥔", "🕷️", "🧺", "🪵", "🫙", "🥫", "🍷", "🫙", "🧤"];
@@ -802,9 +809,9 @@ const TASKS = [
       return null;
     } },
 
-  { level: 2, loc: "Стара скриня", title: "Чарівний замок",
-    intro: "На скрині замок із літерами. Склади слово: те, що лежить усередині! Підказка: це дарують на свята 🎁",
-    win: "Замок клацнув... Скриня відчиняється!",
+  { level: 2, loc: "Шланг", title: "Чарівний замок",
+    intro: "У шлангу захований замочок із літерами. Склади слово: те, що на тебе чекає! Підказка: це дарують на свята 🎁",
+    win: "Замок клацнув... Скарб твій!",
     render(el, done, ctx) {
       const W = CONFIG.finalWord.toUpperCase(), letters = shuffle([...W]);
       el.innerHTML = `<div class="slots">${[...W].map(() => `<span class="slot"></span>`).join("")}</div><div class="letters">${letters.map(c => `<button class="btn let" data-c="${c}">${c}</button>`).join("")}</div>`;
@@ -990,14 +997,14 @@ function showLevelIntro() {
 
 function showFinal() {
   renderHud(); heroPos = null; renderMap();
-  openModal(`<h1>🏆 Вітаю! 🏆</h1><p class="intro"><b>Ти пожертвувала всіма помічниками і пройшла цей шлях до самого кінця, сама!</b> Замок клацнув, перед тобою відкрита скриня. Це твій момент, ${HERO.name}!</p>
+  openModal(`<h1>🏆 Вітаю! 🏆</h1><p class="intro"><b>Ти пожертвувала всіма помічниками і пройшла цей шлях до самого кінця, сама!</b> Замок клацнув, і перед тобою з'явилася коробка з подарунком. Це твій момент, ${HERO.name}!</p>
     <div class="chest" id="chest"><svg viewBox="0 0 220 200">
       <g class="glow"><circle cx="110" cy="95" r="80" fill="#fff59d" opacity=".55"/>${emo(60, 60, "✨", 26)}${emo(165, 50, "✨", 22)}${emo(110, 30, "💎", 34)}</g>
       <ellipse cx="110" cy="186" rx="85" ry="10" fill="rgba(0,0,0,.2)"/>
-      <rect x="30" y="100" width="160" height="80" rx="8" fill="#a0522d" stroke="${INK}" stroke-width="5"/><rect x="100" y="100" width="20" height="80" fill="#ffd23f" stroke="${INK}" stroke-width="4"/>
-      <g class="lid"><path d="M30 100 Q30 50 110 50 Q190 50 190 100Z" fill="#cd853f" stroke="${INK}" stroke-width="5"/><rect x="100" y="52" width="20" height="48" fill="#ffd23f" stroke="${INK}" stroke-width="4"/></g>
-      <rect x="98" y="108" width="24" height="24" rx="4" fill="#ffd23f" stroke="${INK}" stroke-width="4"/></svg></div>
-    <button class="btn big pink" id="open">Відкрити скриню! 🗝️</button><div id="after"></div>`, m => {
+      <rect x="30" y="100" width="160" height="80" rx="8" fill="#ff8fab" stroke="${INK}" stroke-width="5"/><rect x="100" y="100" width="20" height="80" fill="#ffd23f" stroke="${INK}" stroke-width="4"/>
+      <g class="lid"><rect x="22" y="72" width="176" height="30" rx="6" fill="#ff5d8f" stroke="${INK}" stroke-width="5"/><path d="M110 72 C80 40 60 60 110 72 C160 60 140 40 110 72Z" fill="#ffd23f" stroke="${INK}" stroke-width="4"/><rect x="100" y="72" width="20" height="30" fill="#ffd23f" stroke="${INK}" stroke-width="4"/></g>
+      </svg></div>
+    <button class="btn big pink" id="open">Відкрити подарунок! 🎁</button><div id="after"></div>`, m => {
     m.querySelector("#open").onclick = e => {
       e.target.remove(); m.querySelector("#chest").classList.add("open"); SFX.win(); confetti(260);
       setTimeout(() => {
