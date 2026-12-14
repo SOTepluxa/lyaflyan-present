@@ -510,20 +510,50 @@ function houseMap() {
   return s;
 }
 
-/* ---------- РІВЕНЬ 3: ПІДВАЛ (тимчасовий план) ---------- */
+/* ---------- РІВЕНЬ 3: ПІДВАЛ (за планом) ---------- */
+const CX = v => 35 + v * .39, CY = v => 20 + v * .39, CK = .39;
+function cR(x1, y1, x2, y2, f, extra = "") { return `<rect x="${CX(x1)}" y="${CY(y1)}" width="${(x2 - x1) * CK}" height="${(y2 - y1) * CK}" rx="3" fill="${f}" stroke="${INK}" stroke-width="2.5" ${extra}/>`; }
+function cShelf(x1, y1, x2, y2) {
+  let s = cR(x1, y1, x2, y2, "#8b5a2b"); const vert = (y2 - y1) > (x2 - x1), n = Math.floor((vert ? y2 - y1 : x2 - x1) / 55);
+  const jc = ["#e63946", "#6abe45", "#ffb347", "#c77dff", "#ffd23f"];
+  for (let k = 0; k < n; k++) {
+    const cx = vert ? (x1 + x2) / 2 : x1 + 30 + k * 55, cy = vert ? y1 + 30 + k * 55 : (y1 + y2) / 2;
+    s += `<rect x="${CX(cx) - 6}" y="${CY(cy) - 8}" width="12" height="16" rx="3" fill="${jc[k % 5]}" stroke="${INK}" stroke-width="1.5"/><rect x="${CX(cx) - 7}" y="${CY(cy) - 10}" width="14" height="4" rx="1" fill="#ffd23f" stroke="${INK}" stroke-width="1.2"/>`;
+  }
+  return s;
+}
+function cBox(x, y, w, h, c = "#c9a26b") { return `<rect x="${CX(x)}" y="${CY(y)}" width="${w * CK}" height="${h * CK}" rx="2" fill="${c}" stroke="${INK}" stroke-width="2"/><path d="M${CX(x + w / 2)} ${CY(y)}V${CY(y + h)}" stroke="#a87f45" stroke-width="3"/>`; }
+function cBarrel(x, y, r) { return `<circle cx="${CX(x)}" cy="${CY(y)}" r="${r * CK}" fill="#8b5a2b" stroke="${INK}" stroke-width="3"/><circle cx="${CX(x)}" cy="${CY(y)}" r="${r * CK * .65}" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="${CX(x)}" cy="${CY(y)}" r="${r * CK * .25}" fill="#a0693a" stroke="${INK}" stroke-width="1.5"/>`; }
+function cWall(d) { return `<path d="${d}" stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"/>`; }
+const cH = (y, x1, x2, gaps = []) => { let d = "", c = x1; for (const [a, b] of gaps) { d += `M${CX(c)} ${CY(y)}H${CX(a)}`; c = b; } return d + `M${CX(c)} ${CY(y)}H${CX(x2)}`; };
+const cV = (x, y1, y2, gaps = []) => { let d = "", c = y1; for (const [a, b] of gaps) { d += `M${CX(x)} ${CY(c)}V${CY(a)}`; c = b; } return d + `M${CX(x)} ${CY(c)}V${CY(y2)}`; };
 function cellarMap() {
-  let s = DEFS + `<rect width="1000" height="640" fill="#22223b"/><rect x="40" y="40" width="920" height="560" rx="16" fill="url(#stone)" stroke="#14142a" stroke-width="22"/>`;
-  s += `<rect x="58" y="58" width="150" height="150" fill="#8d6e63" stroke="${INK}" stroke-width="3"/>`;
-  for (let i = 0; i < 6; i++) s += `<rect x="58" y="${58 + i * 25}" width="150" height="25" fill="${i % 2 ? '#a1887f' : '#bcaaa4'}" stroke="${INK}" stroke-width="2"/>`;
-  s += `<rect x="340" y="56" width="540" height="62" rx="6" fill="#8b5a2b" stroke="${INK}" stroke-width="4"/>`;
-  const jc = ["#e63946", "#6abe45", "#ffb347", "#c77dff", "#e63946", "#ffd23f", "#6abe45", "#e63946", "#ffb347", "#6abe45", "#c77dff", "#e63946", "#ffd23f", "#6abe45"];
-  jc.forEach((c, i) => { const x = 356 + i * 37; s += `<rect x="${x}" y="68" width="26" height="40" rx="6" fill="${c}" stroke="${INK}" stroke-width="2.5" opacity=".9"/><rect x="${x - 2}" y="63" width="30" height="8" rx="2" fill="#ffd23f" stroke="${INK}" stroke-width="2"/><rect x="${x + 5}" y="80" width="6" height="18" rx="3" fill="#fff" opacity=".5"/>`; });
-  [[60, 300], [60, 410]].forEach(([x, y]) => { s += `<rect x="${x}" y="${y}" width="100" height="80" rx="6" fill="#a0693a" stroke="${INK}" stroke-width="3.5"/>`; for (let k = 0; k < 7; k++) s += `<ellipse cx="${x + 18 + (k % 4) * 22}" cy="${y + 22 + Math.floor(k / 4) * 30}" rx="10" ry="8" fill="#c9a26b" stroke="${INK}" stroke-width="2"/>`; });
-  s += `<circle cx="320" cy="480" r="40" fill="#8b5a2b" stroke="${INK}" stroke-width="4"/><circle cx="320" cy="480" r="28" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="320" cy="480" r="12" fill="#a0693a" stroke="${INK}" stroke-width="2"/>`;
-  // скриня
-  s += `<g transform="translate(860,500)"><ellipse cx="0" cy="42" rx="60" ry="10" fill="rgba(0,0,0,.35)"/><rect x="-55" y="-10" width="110" height="52" rx="6" fill="#a0522d" stroke="${INK}" stroke-width="4"/><path d="M-55 -10 Q0 -50 55 -10Z" fill="#cd853f" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-38" width="16" height="80" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><rect x="-9" y="0" width="18" height="18" rx="3" fill="#ffd23f" stroke="${INK}" stroke-width="3"/></g>`;
-  s += emo(520, 500, "🚲", 64) + emo(940, 70, "🕸️", 50) + emo(250, 75, "🕸️", 42) + emo(700, 560, "🐭", 26) + emo(150, 560, "🕷️", 24) + emo(620, 300, "🧹", 40) + emo(400, 260, "📦", 46) + emo(450, 300, "📦", 36);
-  s += label(133, 225, "Сходи ↑", 13) + label(110, 505, "Картопля", 12);
+  let s = DEFS + `<rect width="1000" height="640" fill="#22223b"/>`;
+  // підлога
+  s += [[0, 155, 377, 790, "url(#stone)"], [377, 0, 637, 765, "url(#stone)"], [637, 5, 2382, 765, "url(#wood)"], [0, 790, 377, 1540, "url(#stone)"], [377, 765, 2382, 1540, "url(#tiles)"]]
+    .map(([a, b, c, d, f]) => `<rect x="${CX(a)}" y="${CY(b)}" width="${(c - a) * CK}" height="${(d - b) * CK}" fill="${f}"/>`).join("");
+  s += `<rect x="${CX(0)}" y="${CY(0)}" width="${377 * CK}" height="${155 * CK}" fill="#3a3a55"/>`;
+  // кімната з полицями й бочками (вгорі ліворуч)
+  s += cShelf(15, 170, 360, 225) + cShelf(310, 290, 365, 470) + cBarrel(80, 660, 48) + cBarrel(185, 690, 44) + cBarrel(100, 745, 34);
+  // кімната з шафою й полицями (внизу ліворуч)
+  s += cR(15, 805, 360, 905, "#a0693a") + `<path d="M${CX(187)} ${CY(805)}V${CY(905)}" stroke="${INK}" stroke-width="1.5" opacity=".5"/>` + cShelf(310, 1150, 365, 1380) + cShelf(15, 1460, 360, 1525);
+  // велика кімната з ящиками (вгорі праворуч)
+  [[680, 40, 200, 150], [900, 40, 160, 150], [1080, 40, 220, 150], [1320, 40, 180, 150], [1880, 40, 220, 150], [2120, 40, 230, 150],
+   [680, 560, 180, 170], [880, 600, 200, 130], [1100, 560, 160, 170], [1880, 560, 200, 170], [2100, 520, 250, 210], [2160, 260, 190, 220], [700, 260, 150, 200]]
+    .forEach(([x, y, w, h], k) => s += cBox(x, y, w, h, k % 3 ? "#c9a26b" : "#b8894f"));
+  s += `<g transform="translate(${CX(1650)},${CY(430)})"><ellipse cx="0" cy="34" rx="46" ry="8" fill="rgba(0,0,0,.35)"/><rect x="-44" y="-8" width="88" height="42" rx="5" fill="#a0522d" stroke="${INK}" stroke-width="3.5"/><path d="M-44 -8 Q0 -40 44 -8Z" fill="#cd853f" stroke="${INK}" stroke-width="3.5"/><rect x="-6" y="-30" width="12" height="64" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/><rect x="-7" y="2" width="14" height="14" rx="2" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/></g>`;
+  // гараж (внизу)
+  [[1720, 800, 200, 140], [1940, 800, 200, 140], [2160, 800, 200, 140], [1830, 960, 200, 120], [2160, 960, 200, 120]].forEach(([x, y, w, h], k) => s += cBox(x, y, w, h, k % 2 ? "#b8894f" : "#c9a26b"));
+  s += emo(CX(900), CY(1300), "🚲", 50) + emo(CX(1250), CY(900), "🧰", 30) + emo(CX(600), CY(1100), "🪣", 26) + emo(CX(2300), CY(1400), "🕸️", 36) + emo(CX(250), CY(1000), "🐭", 18) + emo(CX(560), CY(60), "🕸️", 30);
+  // стіни (чорні позначки на плані = двері)
+  s += cWall(cV(377, 0, 790, [[515, 658]]) + cV(637, 0, 765, [[515, 658]]) + cH(765, 377, 2382, [[452, 584]]) + cH(790, 0, 377) + cH(155, 0, 377) + cV(377, 790, 1540, [[885, 1027]]));
+  s += `<rect x="${CX(0)}" y="${CY(0)}" width="${2382 * CK}" height="${1540 * CK}" rx="6" fill="none" stroke="#14142a" stroke-width="12"/>`;
+  s += `<rect x="${CX(395)}" y="${CY(1540) - 8}" width="${145 * CK}" height="16" fill="#9aa5b1" stroke="${INK}" stroke-width="2.5"/>`;
+  s += `<rect x="${CX(1397)}" y="${CY(1540) - 9}" width="${643 * CK}" height="18" fill="#9aa5b1" stroke="${INK}" stroke-width="3"/>`;
+  for (let x = 1430; x < 2040; x += 60) s += `<path d="M${CX(x)} ${CY(1540) - 9}V${CY(1540) + 9}" stroke="${INK}" stroke-width="1.5" opacity=".5"/>`;
+  [["полички", 190, 205], ["полички", 337, 380], ["бочки", 130, 590], ["шафа", 187, 860], ["полички", 337, 1265], ["полички", 187, 1495], ["ящики", 1600, 190], ["ящики", 2000, 1060]]
+    .forEach(([t, x, y]) => s += `<text x="${CX(x)}" y="${CY(y)}" font-size="10" font-weight="700" text-anchor="middle" fill="${INK}" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">${t}</text>`);
+  s += label(CX(507), CY(470), "Коридор", 11) + label(CX(1100), CY(1200), "Гараж", 13) + label(CX(468), 612, "вхід ↓", 11, "#ffe8a3") + label(CX(1718), 612, "гаражні ворота", 11);
   return s;
 }
 
@@ -535,9 +565,9 @@ const LEVELS = [
   { name: "Подвір'я", icon: "🌳", map: yardMap, start: [542, 335],
     intro: "У будинку скарбу немає... Зате на столі лежала записка: «Шукай на подвір'ї!» Виходимо через крильце надвір. 🌞",
     spots: [{ t: 3, x: 340, y: 140, label: "Сарай" }, { t: 4, x: 300, y: 262, label: "Турнік" }, { t: 5, x: 104, y: 420, label: "Садок" }, { t: 6, x: 233, y: 505, label: "Вольєр" }] },
-  { name: "Підвал", icon: "🕯️", map: cellarMap, start: [135, 260], dark: true,
-    intro: "Песик вивів тебе до старого люка... Скарб у ПІДВАЛІ! Там темно, тож світи ліхтариком (води мишкою або пальцем). 🔦",
-    spots: [{ t: 7, x: 610, y: 165, label: "Полиці з банками" }, { t: 8, x: 770, y: 470, label: "Стара скриня" }] },
+  { name: "Підвал", icon: "🕯️", map: cellarMap, start: [215, 570], dark: true,
+    intro: "Песик привів тебе до входу в підвал... Скарб у ПІДВАЛІ! Там темно, тож світи ліхтариком (води мишкою або пальцем). 🔦",
+    spots: [{ t: 7, x: 118, y: 160, label: "Полиці з банками" }, { t: 8, x: 600, y: 190, label: "Стара скриня" }] },
 ];
 
 /* ---------- 9 ЗАВДАНЬ ---------- */
