@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Квест: Таємниця скарбу</title>
+<meta name="claude:search" content="A cartoon treasure-hunt quest game in Ukrainian with three levels: a house, a yard and a dark basement. The player walks a heroine across illustrated maps, solves seven puzzles and mini-games (riddles, memory cards, code lock, catching apples, a Simon-style dog feeding game, a flashlight search, a word puzzle) and dismisses one helper character after each task.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Pangolin&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2a20;--cream:#fff8e7;--yellow:#ffd23f;--pink:#ff8fb1;--green:#7bd389;--blue:#5bc0eb;--red:#ef476f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Comfortaa',system-ui,sans-serif;color:var(--ink);background:linear-gradient(#8fd3ff,#d6f1ff 55%,#bdf0a8);min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'Pangolin','Comfortaa',cursive;margin:.2em 0 .4em;line-height:1.1}
+h1{font-size:2.2em}h2{font-size:1.8em}
+.cloud{position:fixed;background:#fff;border-radius:50px;opacity:.85;z-index:-1;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:60%;height:160%;left:15%;top:-70%}.cloud::after{width:40%;height:120%;left:50%;top:-45%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.btn{font:inherit;font-weight:700;font-size:1.05em;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:10px 18px;background:var(--yellow);box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.big{font-size:1.25em;padding:14px 26px}
+.btn.pink{background:var(--pink)}.btn.green{background:var(--green)}.btn.blue{background:var(--blue)}
+.card{background:var(--cream);border:4px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:20px}
+#hud{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px;max-width:1100px;margin:0 auto}
+.pill{background:var(--cream);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;gap:6px}
+.pill .av{width:34px;height:34px;transition:transform .2s}
+.pill .av:hover{transform:scale(1.2) rotate(-8deg)}
+.iconbtn{padding:6px 10px;font-size:1.1em;border-radius:999px}
+.starbar span{font-size:1.2em;filter:grayscale(1) opacity(.35)}.starbar span.on{filter:none}
+#mapWrap{max-width:1100px;margin:0 auto;padding:0 10px 20px}
+#map{position:relative;border:4px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;background:#7cc35a}
+#map svg{width:100%;height:auto;display:block;font-family:'Comfortaa',sans-serif}
+#dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,14%) var(--y,22%),rgba(255,230,150,.08) 0,transparent 11%,rgba(5,5,20,.9) 24%)}
+.spot{cursor:pointer}
+.spot .bob{animation:bob .7s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.spot .ring{animation:ring 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(2.2);opacity:0}}
+.eye{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#modal{position:fixed;inset:0;background:rgba(40,25,10,.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+#modal.open{display:flex}
+#modal>.card{max-width:580px;width:100%;max-height:95vh;overflow:auto;position:relative;animation:pop .4s cubic-bezier(.3,1.6,.5,1);text-align:center}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.x{position:absolute;top:10px;right:10px;padding:4px 11px;font-size:1em;border-radius:50%;background:#fff}
+.tag{display:inline-block;background:var(--blue);border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.9em}
+.intro{font-size:1.02em;line-height:1.5}
+.small{font-size:.92em;line-height:1.45;margin:6px 0}
+.lineup{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:10px 0}
+.lineup .h{width:70px;text-align:center;font-size:.75em;font-weight:700}
+.lineup svg{width:62px;height:62px}
+.heroBig svg{width:120px;height:120px}
+.helpers-row{margin-top:16px;border-top:3px dashed #d8c7a6;padding-top:10px}
+.hr-title{font-weight:700;font-size:.9em;margin-bottom:6px}
+.hr-list{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.hbtn{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:3px 4px 2px;cursor:pointer;width:64px;font:inherit;font-size:.68em;font-weight:700;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.hbtn svg{width:46px;height:46px;display:block;margin:0 auto}
+.hbtn.used{opacity:.4;filter:grayscale(1)}
+.hbtn:active{transform:translateY(2px)}
+.bubble{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px;margin-top:10px;animation:pop .3s}
+.bubble svg{width:48px;height:48px;flex:none}
+.hidden{display:none!important}
+.riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:8px auto}
+.mcard{aspect-ratio:1;font-size:2.1em;border:3px solid var(--ink);border-radius:14px;background:var(--blue);box-shadow:0 3px 0 var(--ink);cursor:pointer;color:#fff;font-family:'Pangolin',cursive}
+.mcard .front{display:none}.mcard.flip,.mcard.ok,.mcard.peek{background:#fff;animation:flip .25s}
+.mcard.flip .front,.mcard.ok .front,.mcard.peek .front{display:inline}.mcard.flip .back,.mcard.ok .back,.mcard.peek .back{display:none}
+.mcard.ok{background:#d9f7dc}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+.note{text-align:left;background:#fffbe0;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;transform:rotate(-1deg);font-weight:700}
+.note ol{margin:6px 0;padding-left:22px;line-height:1.7}
+.digits{display:flex;justify-content:center;gap:8px;margin:14px 0}
+.digits span{width:52px;height:62px;border:3px solid var(--ink);border-radius:12px;background:#2b2d42;color:#7cff7c;font-size:2em;display:flex;align-items:center;justify-content:center;font-family:monospace}
+.pad{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center}
+.pad .btn{padding:10px 0}
+canvas.game{width:100%;max-width:400px;border:3px solid var(--ink);border-radius:16px;touch-action:none;display:block;margin:6px auto}
+.score{font-size:1.3em;font-weight:700}
+.dog{font-size:4em;position:relative;display:inline-block;animation:bob .6s infinite alternate}
+.dogsay{font-size:.25em;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px;position:absolute;left:100%;top:0;width:170px;font-weight:700}
+.bowls{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:300px;margin:14px auto}
+.bowl{aspect-ratio:1.6;font-size:2.2em;border:4px solid var(--ink);border-radius:50% 50% 40% 40%;background:var(--c);opacity:.55;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .1s,opacity .1s}
+.bowl.lit{opacity:1;transform:scale(1.1);box-shadow:0 0 0 6px #fff,0 5px 0 var(--ink)}
+.cellar{position:relative;height:340px;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:repeating-linear-gradient(0deg,#5c5470 0 38px,#4f4863 38px 40px),#5c5470;touch-action:none;margin-top:8px}
+.cellar .it{position:absolute;font-size:30px;transform:translate(-50%,-50%);user-select:none}
+.cellar .tg{cursor:pointer;font-size:28px;padding:6px}
+.cellar .tg.got{animation:got .6s forwards}
+@keyframes got{to{transform:translate(-50%,-150%) scale(2);opacity:0}}
+.torch{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0,transparent 50px,rgba(0,0,12,.97) 95px);transition:opacity .25s}
+.cellar.lit .torch{opacity:.15}
+.find{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;margin:2px;font-weight:700}
+.find.got{background:var(--green);text-decoration:line-through}
+.slots{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:12px 0}
+.slot{width:38px;height:46px;border-bottom:4px solid var(--ink);font-size:1.7em;font-family:'Pangolin',cursive;display:flex;align-items:center;justify-content:center}
+.slot.ok{color:#e63946;animation:pop .3s}
+.letters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.let{width:52px;font-size:1.4em;font-family:'Pangolin',cursive;padding:8px 0}
+.let.used{visibility:hidden}.let.glow{background:#fff;box-shadow:0 0 0 5px var(--yellow),0 0 22px 8px #ffe680}
+.expel{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:12px 0}
+.expel .hbtn{width:auto;font-size:.8em;padding:6px}
+.expel .hbtn svg{width:64px;height:64px}
+.fly{animation:fly .9s forwards!important}
+@keyframes fly{30%{transform:translateY(10px) rotate(-10deg)}100%{transform:translate(220px,-500px) rotate(540deg) scale(.2);opacity:0}}
+.chest svg{width:220px;height:200px}
+.lid{transition:transform 1s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:50% 100%}
+.chest.open .lid{transform:translateY(-30px) rotate(-18deg)}
+.glow{opacity:0;transition:opacity 1s .4s}.chest.open .glow{opacity:1}
+.puzwrap{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.puz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(270px,100%);aspect-ratio:1;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ink)}
+.pc{border:0;padding:0;background-size:300% 300%;cursor:pointer;min-width:0}
+.pc.sel{outline:4px solid var(--yellow);outline-offset:-4px;filter:brightness(1.15)}
+.puzprev img{width:90px;height:90px;border:3px solid var(--ink);border-radius:10px;display:block}
+.tur{width:100%;max-width:300px;display:block;margin:4px auto;border:3px solid var(--ink);border-radius:14px;background:#d6f1ff}
+.pbar{height:16px;max-width:300px;margin:8px auto;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--pink)}
+.tapbtn{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.gate{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.gate input{font:inherit;font-size:16px;font-weight:700;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;min-width:0;width:220px;background:#fff;color:var(--ink)}
+.gate input:focus{outline:3px solid var(--yellow);outline-offset:2px}
+.scroll-ic{font-size:3.4em;animation:bob .8s ease-in-out infinite alternate}
+.final-msg{font-size:1.1em;line-height:1.6;background:#fff;border:3px dashed var(--pink);border-radius:16px;padding:14px;white-space:pre-line}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+#rotate{display:none;position:fixed;inset:0;z-index:80;background:linear-gradient(#8fd3ff,#bdf0a8);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#rotate .ph{font-size:84px;animation:rot 2.2s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:760px){
+  body:not(.portrait-ok) #rotate{display:flex}
+  body.portrait-ok #mapWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body.portrait-ok #map{width:900px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #hud{padding:4px 6px;gap:5px}
+  .pill{padding:2px 9px;font-size:.75em;box-shadow:0 2px 0 var(--ink)}
+  .pill .av{width:22px;height:22px}
+  .iconbtn{padding:2px 9px;font-size:.9em}
+  #mapWrap{padding:0 6px 6px}
+  #map{max-width:calc((100vh - 52px) * 1.5625);max-width:calc((100dvh - 52px) * 1.5625);margin:0 auto;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+  .cloud{display:none}
+  #modal>.card{padding:12px 14px;max-height:96vh;max-height:96dvh}
+  h1{font-size:1.5em}h2{font-size:1.3em}.heroBig svg{width:80px;height:80px}
+  #modal{padding:6px}
+  #modal>.card.task{max-width:98vw;width:98vw;padding:10px 14px}
+  .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);grid-template-areas:"head game" "help game";gap:2px 16px;align-items:start}
+  .thead{grid-area:head;text-align:left}.tgame{grid-area:game}.thelp{grid-area:help;text-align:left}
+  .thead h2{margin:.2em 0}.tag{font-size:.75em}
+  .intro{font-size:.86em;line-height:1.35;margin:.3em 0}
+  .small{font-size:.8em;margin:3px 0}
+  .helpers-row{margin-top:4px;padding-top:6px}.hr-title{font-size:.75em}.hr-list{justify-content:flex-start;gap:4px}
+  .hbtn{width:60px;font-size:.55em;border-radius:12px;white-space:nowrap;overflow:hidden;padding:2px 2px 1px}.hbtn svg{width:32px;height:32px}
+  .card.task .x{top:6px;right:6px;padding:2px 9px;font-size:.85em}.tgame{margin-right:36px}
+  .bubble{margin-top:6px;padding:6px 8px;font-size:.8em}.bubble svg{width:34px;height:34px}
+  .riddle{font-size:.98em;padding:8px 10px;margin:4px 0 8px}
+  .opts{gap:7px}.opts .btn{padding:7px 10px;font-size:.95em}
+  .mem{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:6px;margin:4px 0}
+  .mcard{font-size:1.6em;border-radius:10px}
+  .codewrap{display:flex;gap:12px;align-items:center}
+  .note{flex:1;font-size:.8em;padding:6px 10px}.note ol{line-height:1.35;margin:4px 0}
+  .digits{margin:4px 0 8px;gap:5px}.digits span{width:38px;height:44px;font-size:1.5em}
+  .pad{grid-template-columns:repeat(4,48px);gap:5px}.pad .btn{padding:5px 0;font-size:.95em}
+  .score{font-size:1em}
+  canvas.game{width:auto;height:calc(100vh - 110px);height:calc(100dvh - 110px);margin:2px auto}
+  .dog{font-size:2.4em}.dogsay{width:150px}
+  .bowls{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:8px;margin:10px 0 6px}.bowl{font-size:1.6em}
+  .cellar{height:calc(100vh - 120px);height:calc(100dvh - 120px);margin-top:4px}
+  .slots{margin:6px 0;gap:3px}.slot{width:30px;height:38px;font-size:1.4em}
+  .letters{gap:6px}.let{width:42px;font-size:1.2em;padding:5px 0}
+  .chest svg{width:150px;height:136px}
+  .puz{width:calc(100vh - 140px);width:calc(100dvh - 140px)}.puzprev img{width:64px;height:64px}
+  .tur{max-width:none;height:calc(100vh - 210px);height:calc(100dvh - 210px);width:auto}.pbar{margin:4px auto}.tapbtn{padding:8px 22px}
+  .expel{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:6px 0}.expel .hbtn svg{width:44px;height:44px}
+  .lineup .h{width:56px}.lineup svg{width:44px;height:44px}
+}
+@media (max-width:520px){h1{font-size:1.7em}h2{font-size:1.45em}.opts{grid-template-columns:1fr}.dogsay{width:120px}.pill{padding:4px 10px;font-size:.85em}.pill .av{width:26px;height:26px}}
+</style>
+</head>
+<body>
+<div class="cloud" style="width:120px;height:40px;top:8%;animation-duration:70s"></div>
+<div class="cloud" style="width:90px;height:30px;top:22%;animation-duration:95s;animation-delay:-40s"></div>
+<div class="cloud" style="width:150px;height:46px;top:60%;animation-duration:120s;animation-delay:-80s"></div>
+
+<div id="hud"></div>
+<div id="mapWrap"><div id="map"></div></div>
+<div id="modal"><div class="card" id="mcard"></div></div>
+<canvas id="confetti"></canvas>
+<div id="rotate"><div class="ph">📱</div><h2>Поверни телефон горизонтально</h2><p class="intro">Так карту буде видно найкраще!</p><button class="btn" id="portraitOk">Грати вертикально</button></div>
+
+<script>
+/* =====================================================================
+   ✏️  НАЛАШТУВАННЯ — тут можна змінити імена, фрази та фінальне привітання
+   ===================================================================== */
+const CONFIG = {
+  heroName: "Ляфлян",
+  // 7 помічників: можна замінити імена на справжніх людей (родичів, друзів)
+  helpers: [
+    { name: "Серхіо",     color: "#ffb347", acc: "cap",        bye: "Ну й ладно! Піду з'їм бублик 🥯" },
+    { name: "ТімАААА",    color: "#9be564", acc: "headphones", bye: "АААААА! Йду слухати музику на повну 🎧" },
+    { name: "Артеміно",   color: "#a0e7e5", acc: "glasses",    bye: "Протер окуляри і бачу, що мені тут більше не раді 🤓" },
+    { name: "Шакаленчик", color: "#7ec8ff", acc: "beanie",     bye: "Ау-у-у! Піду вити на місяць 🌙" },
+    { name: "Вікторіно",  color: "#c3a6ff", acc: "tophat",     bye: "Джентльменський уклін, і бувай! 🎩" },
+    { name: "Маманіно",   color: "#ffaec9", acc: "bow",        bye: "Добре-добре, піду поставлю чайник ☕" },
+    { name: "Папаніно",   color: "#ffd23f", acc: "mustache",   bye: "Ех... мої вуса сумуватимуть 🥸" },
+  ],
+  // Слова із паперових записок: без правильного слова завдання не відкриється
+  codes: ["яблуко", "груша", "виноград", "апельсин", "диня", "кавун", "черешня", "персик", "мандарин"],
+  // Де шукати записку (можна вписати справжнє місце, напр. "під магнітом на холодильнику").
+  // Порожньо: показується назва місця з карти.
+  noteHints: ["", "", "", "", "", "", "", "", ""],
+  dogName: "Песик",
+  finalWord: "ПОДАРУНОК",
+  finalMessage:
+`Ти пройшла всі 9 випробувань і довела, що впораєшся з чим завгодно! 💪
+
+Справжній подарунок уже чекає на тебе... 🎁
+(✏️ тут напиши, де він захований, і своє привітання)
+
+З любов'ю ❤️`,
+};
+/* ===================================================================== */
+
+const INK = "#3b2a20";
+const HERO = { name: CONFIG.heroName, color: "#ffd1dc", acc: "crown", hero: true };
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- звук ---------- */
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let AC, muted = LS.get("q_muted") === "1";
+function tone(f, d = .12, type = "sine", t0 = 0, vol = .15) {
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const SFX = {
+  ok() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, "triangle", i * .09)); },
+  win() { [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, "triangle", i * .11)); },
+  bad() { tone(160, .25, "sawtooth", 0, .07); },
+  click() { tone(700, .05, "square", 0, .04); },
+  pop() { tone(880, .1, "sine"); tone(1320, .1, "sine", .05); },
+  whoosh() { for (let i = 0; i < 8; i++) tone(900 - i * 90, .06, "triangle", i * .04, .08); },
+};
+
+/* ---------- персонажі ---------- */
+function avatar(h) {
+  const o = INK, c = h.color;
+  let back = "", acc = "", mouth = `<path d="M40 68 Q50 78 60 68" fill="none" stroke="${o}" stroke-width="4" stroke-linecap="round"/>`;
+  switch (h.acc) {
+    case "cap": acc = `<path d="M24 42 Q26 14 52 14 Q76 14 78 40 Z" fill="#e63946" stroke="${o}" stroke-width="4"/><path d="M72 37 Q92 36 95 45 L74 45Z" fill="#e63946" stroke="${o}" stroke-width="4" stroke-linejoin="round"/><circle cx="51" cy="14" r="4" fill="#fff" stroke="${o}" stroke-width="2"/>`; break;
+    case "glasses": acc = `<g fill="rgba(255,255,255,.25)" stroke="${o}" stroke-width="4"><circle cx="37" cy="52" r="12"/><circle cx="63" cy="52" r="12"/></g><path d="M49 51h2" stroke="${o}" stroke-width="4"/>`; break;
+    case "bow": acc = `<path d="M50 22 L32 10 L32 34 Z M50 22 L68 10 L68 34Z" fill="#ff4d8d" stroke="${o}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="22" r="6" fill="#ff4d8d" stroke="${o}" stroke-width="3"/>`; break;
+    case "tophat": acc = `<rect x="32" y="0" width="36" height="26" rx="3" fill="#2b2d42" stroke="${o}" stroke-width="4"/><rect x="33" y="16" width="34" height="6" fill="#ef233c"/><rect x="22" y="22" width="56" height="8" rx="4" fill="#2b2d42" stroke="${o}" stroke-width="4"/>`; break;
+    case "headphones": acc = `<path d="M20 56 Q18 14 50 14 Q82 14 80 56" fill="none" stroke="#2b2d42" stroke-width="7"/><rect x="12" y="46" width="14" height="24" rx="6" fill="#ef476f" stroke="${o}" stroke-width="4"/><rect x="74" y="46" width="14" height="24" rx="6" fill="#ef476f" stroke="${o}" stroke-width="4"/>`; break;
+    case "mustache": mouth = `<path d="M44 76 Q50 81 56 76" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"/>`; acc = `<path d="M33 69 Q41 58 50 66 Q59 58 67 69 Q59 74 50 70 Q41 74 33 69Z" fill="#5b3a29" stroke="${o}" stroke-width="3" stroke-linejoin="round"/>`; break;
+    case "beanie": acc = `<path d="M23 42 Q23 13 50 13 Q77 13 77 42Z" fill="#4361ee" stroke="${o}" stroke-width="4"/><rect x="21" y="34" width="58" height="11" rx="5" fill="#f72585" stroke="${o}" stroke-width="4"/><circle cx="50" cy="10" r="7" fill="#fff" stroke="${o}" stroke-width="4"/>`; break;
+    case "crown":
+      back = `<circle cx="16" cy="58" r="12" fill="#8b4a2b" stroke="${o}" stroke-width="4"/><circle cx="84" cy="58" r="12" fill="#8b4a2b" stroke="${o}" stroke-width="4"/>`;
+      acc = `<path d="M22 44 Q22 18 50 18 Q78 18 78 44 Q66 30 50 32 Q34 30 22 44Z" fill="#8b4a2b" stroke="${o}" stroke-width="4" stroke-linejoin="round"/><path d="M32 24 L35 6 L43 17 L50 2 L57 17 L65 6 L68 24Z" fill="#ffd23f" stroke="${o}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="15" r="3" fill="#ef476f"/>`; break;
+  }
+  return `<ellipse cx="50" cy="94" rx="28" ry="5" fill="rgba(0,0,0,.18)"/>${back}
+  <path d="M18 62 Q18 18 50 18 Q82 18 82 62 Q82 92 50 92 Q18 92 18 62Z" fill="${c}" stroke="${o}" stroke-width="4"/>
+  <g class="eye"><circle cx="37" cy="52" r="8" fill="#fff" stroke="${o}" stroke-width="3"/><circle cx="38" cy="53" r="4" fill="${o}"/><circle cx="36.5" cy="51" r="1.5" fill="#fff"/></g>
+  <g class="eye"><circle cx="63" cy="52" r="8" fill="#fff" stroke="${o}" stroke-width="3"/><circle cx="64" cy="53" r="4" fill="${o}"/><circle cx="62.5" cy="51" r="1.5" fill="#fff"/></g>
+  <ellipse cx="28" cy="66" rx="6" ry="4" fill="#ff7aa2" opacity=".6"/><ellipse cx="72" cy="66" rx="6" ry="4" fill="#ff7aa2" opacity=".6"/>
+  ${mouth}${acc}`;
+}
+const avSvg = (h, cls = "") => `<svg class="${cls}" viewBox="0 0 100 100">${avatar(h)}</svg>`;
+
+/* ---------- спільні візерунки ---------- */
+const DEFS = `<defs>
+<pattern id="grass" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#8fd16a"/><path d="M8 14 l2 -6 l2 6 M30 34 l2 -6 l2 6 M34 10 l2 -5 l2 5" stroke="#6fb04c" stroke-width="2" fill="none"/></pattern>
+<pattern id="tiles" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#9e9a94"/><rect x="1.5" y="1.5" width="17" height="17" rx="3" fill="#c9c4bd"/></pattern>
+<pattern id="ytiles" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#8a4b2a"/><rect x="1.5" y="1.5" width="17" height="17" rx="3" fill="#f2c14e"/><rect x="21.5" y="21.5" width="17" height="17" rx="3" fill="#f2c14e"/><rect x="21.5" y="1.5" width="17" height="17" rx="3" fill="#d1495b"/><rect x="1.5" y="21.5" width="17" height="17" rx="3" fill="#d1495b"/></pattern>
+<pattern id="roofP" width="30" height="16" patternUnits="userSpaceOnUse"><path d="M0 16 Q7.5 6 15 16 Q22.5 6 30 16" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="2"/></pattern>
+<pattern id="soil" width="30" height="14" patternUnits="userSpaceOnUse"><rect width="30" height="14" fill="#8b5a2b"/><path d="M0 7 H30" stroke="#6e4520" stroke-width="3"/></pattern>
+<pattern id="tread" width="10" height="16" patternUnits="userSpaceOnUse"><rect width="10" height="16" fill="#9c7a4f"/><path d="M1 2 L5 6 L9 2 M1 10 L5 14 L9 10" fill="none" stroke="#6e5232" stroke-width="2.2" stroke-linecap="round"/></pattern>
+<pattern id="mesh" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0L12 12M12 0L0 12" stroke="#666" stroke-width="1.3"/></pattern>
+<pattern id="wood" width="80" height="22" patternUnits="userSpaceOnUse"><rect width="80" height="22" fill="#e3b77e"/><path d="M0 21.5H80M30 0V22" stroke="#c4955a" stroke-width="2"/><path d="M70 11V22" stroke="#c4955a" stroke-width="2"/></pattern>
+<pattern id="check" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fff5e1"/><rect width="20" height="20" fill="#f6cfa9"/><rect x="20" y="20" width="20" height="20" fill="#f6cfa9"/></pattern>
+<pattern id="blue" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#9ad8f2"/><rect x="1.5" y="1.5" width="21" height="21" rx="3" fill="#c3ebfb"/></pattern>
+<pattern id="carpet" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#d9c8f5"/><circle cx="12" cy="12" r="3" fill="#c3aef0"/></pattern>
+<pattern id="stone" width="64" height="44" patternUnits="userSpaceOnUse"><rect width="64" height="44" fill="#5e5868"/><rect x="2" y="2" width="28" height="18" rx="7" fill="#7b7488"/><rect x="34" y="2" width="28" height="18" rx="7" fill="#746d82"/><rect x="-14" y="24" width="28" height="18" rx="7" fill="#746d82"/><rect x="18" y="24" width="28" height="18" rx="7" fill="#7b7488"/><rect x="50" y="24" width="28" height="18" rx="7" fill="#7b7488"/></pattern>
+<pattern id="sand" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f2d48b"/><circle cx="5" cy="6" r="1.4" fill="#d9b25f"/><circle cx="15" cy="14" r="1.4" fill="#d9b25f"/></pattern>
+</defs>`;
+
+function label(x, y, t, size = 15, bg = "#fff") {
+  const w = t.length * size * .62 + 22;
+  return `<g transform="translate(${x},${y})" pointer-events="none"><rect x="${-w / 2}" y="-14" width="${w}" height="27" rx="13" fill="${bg}" stroke="${INK}" stroke-width="3"/><text y="5" text-anchor="middle" font-size="${size}" font-weight="700" fill="${INK}">${t}</text></g>`;
+}
+function fenceV(x, y1, y2) { let s = `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/>`; for (let y = y1 + 6; y <= y2; y += 30) s += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#a0693a" stroke="${INK}" stroke-width="2"/>`; return s; }
+function fenceH(x1, x2, y) { let s = `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/>`; for (let x = x1 + 6; x <= x2; x += 30) s += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="#a0693a" stroke="${INK}" stroke-width="2"/>`; return s; }
+// ворота: дві великі стулки
+const bigGate = (x, y1, y2) => { const m = (y1 + y2) / 2; return `<rect x="${x - 8}" y="${y1}" width="16" height="${y2 - y1}" rx="4" fill="#9d4edd" stroke="${INK}" stroke-width="3"/><line x1="${x}" y1="${m}" x2="${x}" y2="${m}" stroke="${INK}"/><path d="M${x - 8} ${m}H${x + 8}" stroke="${INK}" stroke-width="3"/><path d="M${x - 4} ${y1 + 6}L${x + 4} ${m - 6}M${x + 4} ${y1 + 6}L${x - 4} ${m - 6}M${x - 4} ${m + 6}L${x + 4} ${y2 - 6}M${x + 4} ${m + 6}L${x - 4} ${y2 - 6}" stroke="#e0aaff" stroke-width="2"/><circle cx="${x - 3}" cy="${m - 5}" r="2.5" fill="#ffd23f"/><circle cx="${x - 3}" cy="${m + 5}" r="2.5" fill="#ffd23f"/>`; };
+// хвіртка
+const gateV = (x, y1, y2) => `<rect x="${x - 7}" y="${y1}" width="14" height="${y2 - y1}" rx="4" fill="#c77dff" stroke="${INK}" stroke-width="3"/><circle cx="${x}" cy="${(y1 + y2) / 2}" r="2.5" fill="#ffd23f"/>`;
+function tree(x, y, r = 26) {
+  let a = ""; [[-.4, -.3], [.35, -.1], [-.1, .4], [.45, .4], [-.5, .2]].forEach(([dx, dy]) => a += `<circle cx="${x + dx * r}" cy="${y + dy * r}" r="${r * .14}" fill="#e63946" stroke="${INK}" stroke-width="1.5"/>`);
+  return `<ellipse cx="${x + 5}" cy="${y + r * .8}" rx="${r}" ry="${r * .35}" fill="rgba(0,0,0,.15)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#3fa34d" stroke="${INK}" stroke-width="3.5"/><circle cx="${x - r * .3}" cy="${y - r * .35}" r="${r * .35}" fill="#5cc56b"/>${a}`;
+}
+function flower(x, y, c) { let s = ""; for (let i = 0; i < 5; i++) { const a = i * 1.2566; s += `<circle cx="${x + Math.cos(a) * 6}" cy="${y + Math.sin(a) * 6}" r="4.5" fill="${c}" stroke="${INK}" stroke-width="1.2"/>`; } return s + `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffd23f" stroke="${INK}" stroke-width="1.2"/>`; }
+function car(x, y, w, h, c) {
+  return `<g><rect x="${x - 4}" y="${y + 10}" width="8" height="14" rx="2" fill="#222"/><rect x="${x + w - 4}" y="${y + 10}" width="8" height="14" rx="2" fill="#222"/><rect x="${x - 4}" y="${y + h - 24}" width="8" height="14" rx="2" fill="#222"/><rect x="${x + w - 4}" y="${y + h - 24}" width="8" height="14" rx="2" fill="#222"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${c}" stroke="${INK}" stroke-width="3.5"/>
+  <rect x="${x + 6}" y="${y + 14}" width="${w - 12}" height="14" rx="5" fill="#d6f1ff" stroke="${INK}" stroke-width="2.5"/>
+  <rect x="${x + 7}" y="${y + h - 22}" width="${w - 14}" height="10" rx="4" fill="#d6f1ff" stroke="${INK}" stroke-width="2.5"/>
+  <circle cx="${x + 8}" cy="${y + 5}" r="3" fill="#fff59d"/><circle cx="${x + w - 8}" cy="${y + 5}" r="3" fill="#fff59d"/></g>`;
+}
+// мінібус Volkswagen T5, вид зверху, передом праворуч (до воріт)
+function van(x, y, w, h, c) {
+  const o = INK, fx = x + w;
+  return `<g>
+  <rect x="${x + 14}" y="${y - 5}" width="20" height="9" rx="3" fill="#222"/><rect x="${x + 14}" y="${y + h - 4}" width="20" height="9" rx="3" fill="#222"/>
+  <rect x="${fx - 36}" y="${y - 5}" width="20" height="9" rx="3" fill="#222"/><rect x="${fx - 36}" y="${y + h - 4}" width="20" height="9" rx="3" fill="#222"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}" stroke="${o}" stroke-width="3.5"/>
+  <path d="M${fx - 18} ${y + 2} Q${fx + 1} ${y + 4} ${fx + 1} ${y + h / 2} Q${fx + 1} ${y + h - 4} ${fx - 18} ${y + h - 2}Z" fill="${c}" stroke="${o}" stroke-width="3"/>
+  <path d="M${fx - 34} ${y + 5} L${fx - 20} ${y + 8} L${fx - 20} ${y + h - 8} L${fx - 34} ${y + h - 5}Z" fill="#9fd8f5" stroke="${o}" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="${x + 10}" y="${y + 7}" width="${w - 50}" height="${h - 14}" rx="6" fill="#fff" opacity=".45" stroke="${o}" stroke-width="2"/>
+  <path d="M${x + 30} ${y + 7}V${y + h - 7}M${x + 54} ${y + 7}V${y + h - 7}M${x + 78} ${y + 7}V${y + h - 7}" stroke="${o}" stroke-width="1.5" opacity=".35"/>
+  <rect x="${x + 2}" y="${y + 8}" width="6" height="${h - 16}" rx="2" fill="#9fd8f5" stroke="${o}" stroke-width="2"/>
+  <rect x="${fx - 30}" y="${y - 7}" width="8" height="6" rx="2" fill="${c}" stroke="${o}" stroke-width="2"/><rect x="${fx - 30}" y="${y + h + 1}" width="8" height="6" rx="2" fill="${c}" stroke="${o}" stroke-width="2"/>
+  <rect x="${fx - 6}" y="${y + 6}" width="5" height="10" rx="2" fill="#fff59d" stroke="${o}" stroke-width="1.5"/><rect x="${fx - 6}" y="${y + h - 16}" width="5" height="10" rx="2" fill="#fff59d" stroke="${o}" stroke-width="1.5"/>
+  <rect x="${x - 2}" y="${y + 5}" width="5" height="10" rx="2" fill="#ef476f" stroke="${o}" stroke-width="1.5"/><rect x="${x - 2}" y="${y + h - 15}" width="5" height="10" rx="2" fill="#ef476f" stroke="${o}" stroke-width="1.5"/>
+  <circle cx="${fx - 9}" cy="${y + h / 2}" r="5.5" fill="#fff" stroke="${o}" stroke-width="2"/><text x="${fx - 9}" y="${y + h / 2 + 2.5}" font-size="6" font-weight="700" text-anchor="middle" fill="#1d4e89">VW</text>
+  </g>`;
+}
+// великий бус Mercedes Vario: будка + кабіна, передом праворуч
+function vario(x, y, w, h, c) {
+  const o = INK, bw = w - 44, cx = x + bw;
+  return `<g>
+  <rect x="${x + 12}" y="${y - 6}" width="30" height="10" rx="3" fill="#222"/><rect x="${x + 12}" y="${y + h - 4}" width="30" height="10" rx="3" fill="#222"/>
+  <rect x="${cx + 6}" y="${y - 3}" width="22" height="9" rx="3" fill="#222"/><rect x="${cx + 6}" y="${y + h - 6}" width="22" height="9" rx="3" fill="#222"/>
+  <path d="M${cx - 4} ${y + 4} H${cx + 28} Q${x + w + 1} ${y + 6} ${x + w + 1} ${y + h / 2} Q${x + w + 1} ${y + h - 6} ${cx + 28} ${y + h - 4} H${cx - 4}Z" fill="${c}" stroke="${o}" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M${cx + 8} ${y + 8} L${cx + 24} ${y + 11} L${cx + 24} ${y + h - 11} L${cx + 8} ${y + h - 8}Z" fill="#9fd8f5" stroke="${o}" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="${cx + 10}" y="${y - 2}" width="9" height="7" rx="2" fill="#333" stroke="${o}" stroke-width="2"/><rect x="${cx + 10}" y="${y + h - 5}" width="9" height="7" rx="2" fill="#333" stroke="${o}" stroke-width="2"/>
+  <rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${c}" stroke="${o}" stroke-width="3.5"/>
+  <path d="M${x + 6} ${y + 6}H${x + bw - 6}M${x + 6} ${y + h - 6}H${x + bw - 6}" stroke="${o}" stroke-width="1.5" opacity=".3"/>
+  <path d="M${x + 30} ${y}V${y + h}M${x + 62} ${y}V${y + h}M${x + 94} ${y}V${y + h}" stroke="${o}" stroke-width="1.5" opacity=".25"/>
+  <rect x="${x + bw / 2 - 18}" y="${y + h / 2 - 9}" width="36" height="18" rx="4" fill="#dfe7ee" stroke="${o}" stroke-width="2"/>
+  <rect x="${x + w - 5}" y="${y + 10}" width="5" height="11" rx="2" fill="#fff59d" stroke="${o}" stroke-width="1.5"/><rect x="${x + w - 5}" y="${y + h - 21}" width="5" height="11" rx="2" fill="#fff59d" stroke="${o}" stroke-width="1.5"/>
+  <rect x="${x - 2}" y="${y + 5}" width="5" height="11" rx="2" fill="#ef476f" stroke="${o}" stroke-width="1.5"/><rect x="${x - 2}" y="${y + h - 16}" width="5" height="11" rx="2" fill="#ef476f" stroke="${o}" stroke-width="1.5"/>
+  <g transform="translate(${x + w - 11},${y + h / 2})"><circle r="6.5" fill="#fff" stroke="${o}" stroke-width="2"/><path d="M0 0V-5M0 0L4.3 2.5M0 0L-4.3 2.5" stroke="${o}" stroke-width="1.6"/></g>
+  </g>`;
+}
+// сіра британська киця (сидить, вид спереду)
+function cat(x, y, k = 1) {
+  const o = INK, f = "#8d99ae", d = "#6b778d";
+  return `<g transform="translate(${x},${y}) scale(${k})">
+  <ellipse cx="0" cy="16" rx="16" ry="4" fill="rgba(0,0,0,.18)"/>
+  <path d="M12 12 Q26 10 22 -2 Q20 -8 16 -4" fill="none" stroke="${o}" stroke-width="7" stroke-linecap="round"/><path d="M12 12 Q26 10 22 -2 Q20 -8 16 -4" fill="none" stroke="${f}" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="0" cy="5" rx="13" ry="12" fill="${f}" stroke="${o}" stroke-width="2.5"/>
+  <ellipse cx="-5" cy="15" rx="4.5" ry="3" fill="${d}" stroke="${o}" stroke-width="2"/><ellipse cx="5" cy="15" rx="4.5" ry="3" fill="${d}" stroke="${o}" stroke-width="2"/>
+  <path d="M-11 -12 L-12 -24 L-3 -17Z M11 -12 L12 -24 L3 -17Z" fill="${f}" stroke="${o}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-10 -15 L-10.5 -20 L-6 -17Z M10 -15 L10.5 -20 L6 -17Z" fill="#f7b2c4"/>
+  <ellipse cx="0" cy="-10" rx="14" ry="11.5" fill="${f}" stroke="${o}" stroke-width="2.5"/>
+  <circle cx="-5.5" cy="-11" r="3.6" fill="#f4a03a" stroke="${o}" stroke-width="1.5"/><circle cx="5.5" cy="-11" r="3.6" fill="#f4a03a" stroke="${o}" stroke-width="1.5"/>
+  <ellipse cx="-5.5" cy="-11" rx="1.3" ry="2.6" fill="${o}"/><ellipse cx="5.5" cy="-11" rx="1.3" ry="2.6" fill="${o}"/>
+  <path d="M-1.8 -6.5 H1.8 L0 -4.5Z" fill="#c97b8c"/><path d="M0 -4.5 Q-2 -2 -4 -3.5 M0 -4.5 Q2 -2 4 -3.5" fill="none" stroke="${o}" stroke-width="1.2"/>
+  <path d="M-8 -6 H-17 M-8 -4 L-16 -1 M8 -6 H17 M8 -4 L16 -1" stroke="${o}" stroke-width="1" opacity=".6"/>
+  </g>`;
+}
+const emo = (x, y, e, s = 30) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="middle">${e}</text>`;
+
+/* ---------- РІВЕНЬ 2: ПОДВІР'Я (за планом) ---------- */
+function yardMap() {
+  let s = DEFS + `<rect width="1000" height="640" fill="#e9dfbf"/>
+  <rect x="5" y="22" width="983" height="606" fill="url(#grass)" stroke="#9a9a9a" stroke-width="6"/>
+  <rect x="9" y="26" width="29" height="598" fill="url(#soil)"/>`;
+  for (let y = 48; y < 615; y += 34) s += `<circle cx="23" cy="${y}" r="9" fill="#6abe45" stroke="${INK}" stroke-width="2"/><circle cx="23" cy="${y}" r="4" fill="#b5e48c"/>`;
+  s += fenceV(40, 25, 615) + fenceV(168, 25, 615) + fenceV(817, 25, 97) + fenceH(298, 846, 602) + fenceH(922, 986, 602);
+  s += gateV(40, 72, 105) + gateV(168, 72, 105) + gateV(817, 58, 90) + bigGate(986, 128, 222) + gateV(986, 325, 355) + bigGate(986, 395, 505);
+  [[100, 58, 16], [72, 232], [136, 250], [78, 322], [140, 352], [70, 505], [134, 528], [92, 588, 20]].forEach(([x, y, r]) => s += tree(x, y, r));
+  // яма
+  s += `<rect x="114" y="133" width="30" height="26" rx="4" fill="#c77dff" stroke="${INK}" stroke-width="3"/><rect x="119" y="138" width="20" height="16" rx="3" fill="#2a1a10"/>`;
+  // туалет
+  s += `<rect x="148" y="122" width="42" height="66" rx="8" fill="#b5651d" stroke="${INK}" stroke-width="3.5"/><path d="M155 128v54M162 128v54M169 128v54M176 128v54M183 128v54" stroke="#8d4c15" stroke-width="2"/><path d="M169 150 l-6 -6 a4 4 0 0 1 6 -4 a4 4 0 0 1 6 4z" fill="#ef476f" stroke="${INK}" stroke-width="1.5"/>`;
+  // сарай
+  s += `<rect x="262" y="98" width="155" height="93" rx="10" fill="#a52a1a" stroke="${INK}" stroke-width="4"/><rect x="262" y="98" width="155" height="46" rx="10" fill="#c0392b"/><rect x="262" y="98" width="155" height="93" rx="10" fill="url(#roofP)" stroke="${INK}" stroke-width="4"/><line x1="266" y1="144" x2="413" y2="144" stroke="${INK}" stroke-width="3"/>`;
+  // будинок
+  s += `<rect x="508" y="97" width="314" height="196" rx="12" fill="#c8442a" stroke="${INK}" stroke-width="5"/><rect x="511" y="100" width="308" height="95" rx="10" fill="#e4572e"/><rect x="508" y="97" width="314" height="196" rx="12" fill="url(#roofP)" stroke="${INK}" stroke-width="5"/><line x1="515" y1="195" x2="815" y2="195" stroke="${INK}" stroke-width="4"/>
+  <rect x="740" y="120" width="34" height="34" rx="4" fill="#8d6e63" stroke="${INK}" stroke-width="3"/><circle cx="772" cy="105" r="9" fill="#fff" opacity=".8"/><circle cx="788" cy="90" r="12" fill="#fff" opacity=".6"/><circle cx="808" cy="72" r="15" fill="#fff" opacity=".4"/>`;
+  // плитка, стежка, крильце
+  s += `<rect x="823" y="100" width="163" height="150" fill="url(#ytiles)" stroke="#7a7a7a" stroke-width="4"/><rect x="882" y="250" width="23" height="80" fill="url(#ytiles)" stroke="#7a7a7a" stroke-width="3"/><rect x="572" y="328" width="410" height="24" fill="url(#ytiles)" stroke="#7a7a7a" stroke-width="3"/><rect x="511" y="293" width="63" height="73" fill="url(#ytiles)" stroke="#7a7a7a" stroke-width="4"/><path d="M515 352h55M515 359h55" stroke="#7a7a7a" stroke-width="2"/>`
+    // червоний дашок над крильцем
+    + `<rect x="512" y="362" width="61" height="18" rx="7" fill="url(#tiles)" stroke="#7a7a7a" stroke-width="2.5"/>
+    <rect x="504" y="290" width="78" height="76" rx="6" fill="#c8442a" stroke="${INK}" stroke-width="4"/><rect x="507" y="293" width="72" height="34" rx="4" fill="#e4572e"/><rect x="504" y="290" width="78" height="76" rx="6" fill="url(#roofP)" stroke="${INK}" stroke-width="4"/><line x1="508" y1="328" x2="578" y2="328" stroke="${INK}" stroke-width="3"/>`;
+  s += van(862, 152, 108, 46, "#c9d1d9") + `<g opacity=".85"><rect x="752" y="409" width="234" height="16" rx="8" fill="url(#tread)"/><rect x="752" y="477" width="234" height="16" rx="8" fill="url(#tread)"/></g>` + vario(800, 418, 168, 66, "#f4f4f4");
+  // прохід у нижньому паркані з плиткою
+  // (половина шестикутника, симетрично під Vario)
+  s += `<path d="M860 582 H908 L934 626 H834 Z" fill="url(#ytiles)" stroke="#7a7a7a" stroke-width="3" stroke-linejoin="round"/>`;
+  // сходи на горище: сірі, вздовж лівої стіни, сходинки вгору, майданчик знизу
+  s += `<g><rect x="474" y="112" width="34" height="80" rx="3" fill="rgba(0,0,0,.12)"/>`
+    + [0, 1, 2, 3, 4].map(k => `<rect x="471" y="${108 + k * 10}" width="34" height="10" fill="${["#b8bec6", "#aab1ba", "#9da4ae", "#9099a3", "#848d98"][k]}" stroke="${INK}" stroke-width="1.5"/>`).join("")
+    + `<path d="M471 108V158M505 108V158" stroke="${INK}" stroke-width="3"/>
+    <rect x="466" y="156" width="42" height="28" rx="3" fill="#8d96a0" stroke="${INK}" stroke-width="3"/><path d="M470 160V180M504 160V180" stroke="#c3c9cf" stroke-width="2"/></g>`;
+  // турнік (вертикально, під сараєм)
+  s += `<g><ellipse cx="306" cy="262" rx="8" ry="40" fill="rgba(0,0,0,.12)"/><path d="M300 222V298" stroke="#9aa5b1" stroke-width="5" stroke-linecap="round"/><path d="M300 222V298" stroke="${INK}" stroke-width="1.5" opacity=".5"/><circle cx="300" cy="222" r="7" fill="#3a86ff" stroke="${INK}" stroke-width="3"/><circle cx="300" cy="298" r="7" fill="#3a86ff" stroke="${INK}" stroke-width="3"/></g>`;
+  // вольєр
+  s += `<rect x="168" y="532" width="130" height="95" rx="8" fill="url(#sand)" stroke="${INK}" stroke-width="4"/><rect x="168" y="532" width="130" height="95" rx="8" fill="url(#mesh)" opacity=".5"/>
+  <rect x="211" y="585" width="44" height="36" rx="4" fill="#d97706" stroke="${INK}" stroke-width="3"/><path d="M207 588 L233 570 L259 588Z" fill="#9a3412" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="233" cy="610" rx="9" ry="10" fill="#3b2a20"/>` + emo(278, 610, "🦴", 16);
+  // декор
+  [[450, 250, "#ff8fb1"], [470, 430, "#fff"], [380, 300, "#c77dff"], [700, 450, "#ff8fb1"], [700, 520, "#fff"], [600, 530, "#ffb347"], [420, 520, "#ff8fb1"], [910, 560, "#c77dff"], [300, 360, "#fff"], [760, 565, "#ffb347"], [350, 440, "#ef476f"], [650, 390, "#fff"], [470, 565, "#ef476f"], [455, 470, "#ffb347"], [230, 300, "#fff"], [250, 440, "#ff8fb1"]].forEach(([x, y, c]) => s += flower(x, y, c));
+  s += emo(640, 470, "🦋", 22) + cat(446, 356, 1) + emo(800, 520, "🐓", 26);
+  s += label(665, 150, "Будинок", 17, "#ffe8a3") + label(130, 116, "Яма", 12) + label(169, 206, "Туалет", 12) + label(905, 88, "Стоянка", 13) + label(500, 395, "Крильце", 13) + label(470, 200, "Горище", 12);
+  s += `<g transform="translate(23,330) rotate(-90)">${label(0, 0, "Город", 13, "#d4f5c1")}</g>`;
+  return s;
+}
+
+/* ---------- РІВЕНЬ 1: БУДИНОК (тимчасовий план) ---------- */
+function houseMap() {
+  let s = DEFS + `<rect width="1000" height="640" fill="url(#grass)"/>
+  <rect x="80" y="60" width="840" height="520" rx="10" fill="#f3e1c0"/>
+  <rect x="86" y="66" width="334" height="274" fill="url(#check)"/>
+  <rect x="420" y="66" width="494" height="274" fill="url(#wood)"/>
+  <rect x="86" y="340" width="244" height="234" fill="url(#tiles)"/>
+  <rect x="330" y="340" width="150" height="234" fill="url(#blue)"/>
+  <rect x="480" y="340" width="434" height="234" fill="url(#carpet)"/>`;
+  // кухня
+  s += `<rect x="92" y="70" width="320" height="40" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="150" cy="90" r="11" fill="#555" stroke="${INK}" stroke-width="2"/><circle cx="182" cy="90" r="11" fill="#555" stroke="${INK}" stroke-width="2"/><rect x="250" y="78" width="50" height="24" rx="8" fill="#9ad8f2" stroke="${INK}" stroke-width="2.5"/>
+  <rect x="92" y="120" width="50" height="80" rx="6" fill="#e0f2ff" stroke="${INK}" stroke-width="3"/><line x1="92" y1="150" x2="142" y2="150" stroke="${INK}" stroke-width="2"/>
+  <circle cx="230" cy="250" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/><circle cx="330" cy="250" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/><circle cx="280" cy="200" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/><circle cx="280" cy="300" r="16" fill="#c08552" stroke="${INK}" stroke-width="2.5"/>
+  <circle cx="280" cy="250" r="44" fill="#e3a869" stroke="${INK}" stroke-width="3.5"/>` + emo(266, 242, "🍰", 24) + emo(296, 262, "☕", 18);
+  // вітальня
+  s += `<ellipse cx="665" cy="200" rx="130" ry="64" fill="#ffd6e0" stroke="${INK}" stroke-width="3"/><ellipse cx="665" cy="200" rx="100" ry="44" fill="none" stroke="#ff8fb1" stroke-width="3" stroke-dasharray="8 6"/>
+  <rect x="595" y="70" width="140" height="16" rx="4" fill="#2b2d42" stroke="${INK}" stroke-width="3"/>
+  <rect x="560" y="276" width="210" height="50" rx="14" fill="#5bc0eb" stroke="${INK}" stroke-width="3.5"/><rect x="575" y="282" width="56" height="30" rx="8" fill="#8fd8f7"/><rect x="637" y="282" width="56" height="30" rx="8" fill="#8fd8f7"/><rect x="699" y="282" width="56" height="30" rx="8" fill="#8fd8f7"/>`
+    + emo(868, 125, "🎄", 72) + emo(845, 200, "🎁", 26) + emo(890, 205, "🎁", 22) + emo(452, 95, "🪴", 36);
+  // коридор, ванна, спальня
+  s += `<rect x="110" y="560" width="80" height="14" rx="4" fill="#ef476f" stroke="${INK}" stroke-width="2"/>` + emo(290, 380, "🧥", 28) + emo(300, 545, "👟", 22);
+  s += `<rect x="340" y="352" width="128" height="62" rx="26" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="352" y="362" width="104" height="42" rx="18" fill="#9ad8f2"/>` + emo(404, 383, "🦆", 20) + `<circle cx="365" cy="530" r="18" fill="#fff" stroke="${INK}" stroke-width="3"/>` + emo(445, 530, "🧴", 22);
+  s += `<rect x="760" y="380" width="140" height="160" rx="10" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="770" y="388" width="50" height="34" rx="10" fill="#ffe8a3" stroke="${INK}" stroke-width="2.5"/><rect x="840" y="388" width="50" height="34" rx="10" fill="#ffe8a3" stroke="${INK}" stroke-width="2.5"/><rect x="764" y="436" width="132" height="100" rx="8" fill="#ff8fb1" stroke="${INK}" stroke-width="3"/>
+  <rect x="500" y="352" width="120" height="34" rx="4" fill="#a0693a" stroke="${INK}" stroke-width="3"/><line x1="560" y1="352" x2="560" y2="386" stroke="${INK}" stroke-width="2"/>` + emo(720, 400, "🧸", 28) + cat(560, 505, 1.15);
+  // стіни
+  s += `<rect x="80" y="60" width="840" height="520" rx="10" fill="none" stroke="${INK}" stroke-width="12"/>
+  <g stroke="${INK}" stroke-width="9" stroke-linecap="round"><path d="M420 60V160M420 230V340"/><path d="M80 340H180M260 340H600M680 340H920"/><path d="M330 340V440M330 500V580"/><path d="M480 340V580"/></g>
+  <rect x="112" y="574" width="76" height="14" fill="#f3e1c0"/><path d="M112 580 A76 76 0 0 1 188 580" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s += label(170, 410, "Коридор", 14) + label(405, 470, "Ванна", 14) + label(830, 560, "Спальня", 14) + label(150, 610, "вхід ↓", 12, "#ffe8a3");
+  return s;
+}
+
+/* ---------- РІВЕНЬ 3: ПІДВАЛ (тимчасовий план) ---------- */
+function cellarMap() {
+  let s = DEFS + `<rect width="1000" height="640" fill="#22223b"/><rect x="40" y="40" width="920" height="560" rx="16" fill="url(#stone)" stroke="#14142a" stroke-width="22"/>`;
+  s += `<rect x="58" y="58" width="150" height="150" fill="#8d6e63" stroke="${INK}" stroke-width="3"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="58" y="${58 + i * 25}" width="150" height="25" fill="${i % 2 ? '#a1887f' : '#bcaaa4'}" stroke="${INK}" stroke-width="2"/>`;
+  s += `<rect x="340" y="56" width="540" height="62" rx="6" fill="#8b5a2b" stroke="${INK}" stroke-width="4"/>`;
+  const jc = ["#e63946", "#6abe45", "#ffb347", "#c77dff", "#e63946", "#ffd23f", "#6abe45", "#e63946", "#ffb347", "#6abe45", "#c77dff", "#e63946", "#ffd23f", "#6abe45"];
+  jc.forEach((c, i) => { const x = 356 + i * 37; s += `<rect x="${x}" y="68" width="26" height="40" rx="6" fill="${c}" stroke="${INK}" stroke-width="2.5" opacity=".9"/><rect x="${x - 2}" y="63" width="30" height="8" rx="2" fill="#ffd23f" stroke="${INK}" stroke-width="2"/><rect x="${x + 5}" y="80" width="6" height="18" rx="3" fill="#fff" opacity=".5"/>`; });
+  [[60, 300], [60, 410]].forEach(([x, y]) => { s += `<rect x="${x}" y="${y}" width="100" height="80" rx="6" fill="#a0693a" stroke="${INK}" stroke-width="3.5"/>`; for (let k = 0; k < 7; k++) s += `<ellipse cx="${x + 18 + (k % 4) * 22}" cy="${y + 22 + Math.floor(k / 4) * 30}" rx="10" ry="8" fill="#c9a26b" stroke="${INK}" stroke-width="2"/>`; });
+  s += `<circle cx="320" cy="480" r="40" fill="#8b5a2b" stroke="${INK}" stroke-width="4"/><circle cx="320" cy="480" r="28" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="320" cy="480" r="12" fill="#a0693a" stroke="${INK}" stroke-width="2"/>`;
+  // скриня
+  s += `<g transform="translate(860,500)"><ellipse cx="0" cy="42" rx="60" ry="10" fill="rgba(0,0,0,.35)"/><rect x="-55" y="-10" width="110" height="52" rx="6" fill="#a0522d" stroke="${INK}" stroke-width="4"/><path d="M-55 -10 Q0 -50 55 -10Z" fill="#cd853f" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-38" width="16" height="80" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><rect x="-9" y="0" width="18" height="18" rx="3" fill="#ffd23f" stroke="${INK}" stroke-width="3"/></g>`;
+  s += emo(520, 500, "🚲", 64) + emo(940, 70, "🕸️", 50) + emo(250, 75, "🕸️", 42) + emo(700, 560, "🐭", 26) + emo(150, 560, "🕷️", 24) + emo(620, 300, "🧹", 40) + emo(400, 260, "📦", 46) + emo(450, 300, "📦", 36);
+  s += label(133, 225, "Сходи ↑", 13) + label(110, 505, "Картопля", 12);
+  return s;
+}
+
+/* ---------- РІВНІ ---------- */
+const LEVELS = [
+  { name: "Будинок", icon: "🏠", map: houseMap, start: [200, 495],
+    intro: "Ходять чутки, що в нашому господарстві сховано справжній скарб! 💎 Почнімо пошуки вдома. Перше випробування чекає на кухні.",
+    spots: [{ t: 0, x: 300, y: 205, label: "Кухня" }, { t: 1, x: 690, y: 205, label: "Вітальня" }, { t: 2, x: 655, y: 465, label: "Спальня" }] },
+  { name: "Подвір'я", icon: "🌳", map: yardMap, start: [542, 335],
+    intro: "У будинку скарбу немає... Зате на столі лежала записка: «Шукай на подвір'ї!» Виходимо через крильце надвір. 🌞",
+    spots: [{ t: 3, x: 340, y: 140, label: "Сарай" }, { t: 4, x: 300, y: 262, label: "Турнік" }, { t: 5, x: 104, y: 420, label: "Садок" }, { t: 6, x: 233, y: 505, label: "Вольєр" }] },
+  { name: "Підвал", icon: "🕯️", map: cellarMap, start: [135, 260], dark: true,
+    intro: "Песик вивів тебе до старого люка... Скарб у ПІДВАЛІ! Там темно, тож світи ліхтариком (води мишкою або пальцем). 🔦",
+    spots: [{ t: 7, x: 610, y: 165, label: "Полиці з банками" }, { t: 8, x: 770, y: 470, label: "Стара скриня" }] },
+];
+
+/* ---------- 9 ЗАВДАНЬ ---------- */
+const JOKES = ["Хм... чесно, я теж не знаю 🤷", "Я вірю в тебе! Ти точно зможеш 💪", "Ой, а я вже все підказав(-ла), що знав(-ла)...", "Подумай ще трошки, у тебе виходить! ✨"];
+const TASKS = [
+  { level: 0, loc: "Кухня", title: "Загадки з кухні",
+    intro: "На холодильнику висить записка: «Розгадай 3 загадки, і отримаєш першу зірку!»",
+    win: "Кухня здалася! Перша зірка твоя ⭐",
+    render(el, done, ctx) {
+      const Q = [
+        { q: "Сидить дід, у сто кожухів одягнений. Хто його роздягає, той сльози проливає.", o: ["Капуста", "Цибуля", "Картопля", "Часник"], a: 1 },
+        { q: "Червона дівиця сидить у темниці, а коса на вулиці.", o: ["Буряк", "Редиска", "Морква", "Перець"], a: 2 },
+        { q: "Що можна приготувати, але не можна з'їсти?", o: ["Уроки", "Борщ", "Сюрприз", "Чай"], a: 0 },
+      ];
+      ctx.q = 0; ctx.used = [0, 0, 0];
+      const show = () => {
+        const q = Q[ctx.q];
+        el.innerHTML = `<div class="small"><b>Загадка ${ctx.q + 1} з ${Q.length}</b></div><p class="riddle">${q.q}</p><div class="opts">${q.o.map((o, k) => `<button class="btn opt" data-k="${k}">${o}</button>`).join("")}</div>`;
+        el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+          if (+b.dataset.k === q.a) { b.classList.add("right"); SFX.pop(); setTimeout(() => { ctx.q++; ctx.q < Q.length ? show() : done(); }, 600); }
+          else { b.classList.add("wrong"); SFX.bad(); setTimeout(() => b.classList.remove("wrong"), 500); }
+        });
+      };
+      show();
+    },
+    hint(ctx) {
+      const H = [["Від цього на кухні всі плачуть 😢", "Його кладуть у борщ і смажать до золотистого кольору"],
+                 ["Вона помаранчева, і її дуже любить зайчик 🐰", "Росте в землі, а зверху стирчить зелений хвостик"],
+                 ["Це роблять за письмовим столом 📚", "Їх задають у школі 😉"]];
+      const q = ctx.q; return ctx.used[q] < 2 ? H[q][ctx.used[q]++] : null;
+    } },
+
+  { level: 0, loc: "Вітальня", title: "Святкова пам'ять",
+    intro: "Під ялинкою картки лежать сорочкою догори. Знайди всі 6 пар!",
+    win: "Ялинка аж засяяла! ✨",
+    render(el, done, ctx) {
+      const em = ["🎁", "🎄", "⭐", "🍪", "🧸", "❄️"], cards = shuffle([...em, ...em]);
+      el.innerHTML = `<div class="mem">${cards.map((e, i) => `<button class="mcard" data-i="${i}"><span class="back">?</span><span class="front">${e}</span></button>`).join("")}</div><div class="small">Знайдено пар: <b id="pairs">0</b> / 6</div>`;
+      let open = [], lock = false, found = 0; const btns = [...el.querySelectorAll(".mcard")];
+      btns.forEach(b => b.onclick = () => {
+        if (lock || b.classList.contains("flip") || b.classList.contains("ok")) return;
+        b.classList.add("flip"); SFX.click(); open.push(b);
+        if (open.length < 2) return;
+        lock = true; const [a, c] = open;
+        if (cards[a.dataset.i] === cards[c.dataset.i]) setTimeout(() => { a.classList.add("ok"); c.classList.add("ok"); SFX.pop(); open = []; lock = false; found++; el.querySelector("#pairs").textContent = found; if (found === 6) setTimeout(done, 500); }, 350);
+        else setTimeout(() => { a.classList.remove("flip"); c.classList.remove("flip"); open = []; lock = false; }, 900);
+      });
+      ctx.peek = () => { btns.forEach(b => b.classList.add("peek")); setTimeout(() => btns.forEach(b => b.classList.remove("peek")), 1600); };
+    },
+    hint(ctx, n) { if (n >= 3) return null; ctx.peek(); return "Я на секундочку відкрию всі картки, запам'ятовуй! 👀"; } },
+
+  { level: 0, loc: "Спальня", title: "Чарівний пазл",
+    intro: "На ліжку розсипався пазл! Натисни на два шматочки, щоб поміняти їх місцями, і склади картинку.",
+    win: "Картинка склалася! Та це ж ти! 👑",
+    render(el, done, ctx) {
+      const img = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#ffc2d6"/></linearGradient></defs><rect width="100" height="100" fill="url(#bg)"/><circle cx="14" cy="14" r="9" fill="#ffd23f" stroke="${INK}" stroke-width="2"/><path d="M86 22 l-7 -7 a4.5 4.5 0 0 1 7 -5 a4.5 4.5 0 0 1 7 5z" fill="#ef476f" stroke="${INK}" stroke-width="1.5"/><path d="M0 88 Q25 80 50 88 T100 88 V100 H0Z" fill="#7bd389" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="86" r="4" fill="#fff" stroke="${INK}" stroke-width="1"/><path d="M88 76 l2.5 5 5.5 .8 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.5 -.8z" fill="#ffd23f" stroke="${INK}" stroke-width="1.2"/><g transform="translate(16,10) scale(.68)">${avatar(HERO)}</g></svg>`);
+      el.innerHTML = `<div class="puzwrap"><div class="puz"></div><div class="puzprev"><div class="small">Має вийти так:</div><img alt="" src="${img}"></div></div><div class="small">Зібрано правильно: <b id="pok">0</b> / 9</div>`;
+      const box = el.querySelector(".puz"); let order, sel = -1;
+      do order = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]); while (order.filter((v, i) => v === i).length > 2);
+      const draw = () => {
+        box.innerHTML = order.map((p, i) => `<button class="pc${i === sel ? " sel" : ""}" data-i="${i}" style="background-position:${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%"></button>`).join("");
+        box.querySelectorAll(".pc").forEach(b => { b.style.backgroundImage = `url("${img}")`; b.onclick = () => pick(+b.dataset.i); });
+        const ok = order.filter((v, i) => v === i).length; el.querySelector("#pok").textContent = ok;
+        if (ok === 9) { sel = -2; SFX.ok(); setTimeout(done, 700); }
+      };
+      const pick = i => { if (sel === -2) return; if (sel === -1) { sel = i; SFX.click(); } else { [order[sel], order[i]] = [order[i], order[sel]]; sel = -1; SFX.pop(); } draw(); };
+      ctx.fix = () => { const i = order.findIndex((v, k) => v !== k); if (i < 0) return false; const j = order.indexOf(i); [order[i], order[j]] = [order[j], order[i]]; sel = -1; draw(); return true; };
+      draw();
+    },
+    hint(ctx, n) { if (n >= 4) return null; return ctx.fix() ? "Я поставив(-ла) один шматочок на своє місце 🧩" : null; } },
+
+  { level: 1, loc: "Сарай", title: "Кодовий замок",
+    intro: "Двері сараю зачинені на кодовий замок із 4 цифр. Поряд висить пожмакана записка...",
+    win: "Клац! Двері сараю відчинилися 🔓",
+    render(el, done) {
+      const CODE = "2735";
+      el.innerHTML = `<div class="codewrap"><div class="note">📝 «Код складається з відповідей:<ol><li>Скільки лап у курки?</li><li>Скільки днів у тижні?</li><li>Скільки кольорів у світлофора?</li><li>Скільки пальців на одній руці?»</li></ol></div>
+        <div class="lock"><div class="digits">${"<span></span>".repeat(4)}</div>
+        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "🆗"].map(k => `<button class="btn key" data-k="${k}">${k}</button>`).join("")}</div></div></div>`;
+      let v = ""; const ds = [...el.querySelectorAll(".digits span")], box = el.querySelector(".digits");
+      const draw = () => ds.forEach((d, i) => d.textContent = v[i] || "");
+      const check = () => {
+        if (v === CODE) { SFX.ok(); ds.forEach(d => d.style.color = "#ffd23f"); setTimeout(done, 600); }
+        else { SFX.bad(); box.classList.add("shake"); setTimeout(() => { box.classList.remove("shake"); v = ""; draw(); }, 450); }
+      };
+      el.querySelectorAll(".key").forEach(b => b.onclick = () => {
+        const k = b.dataset.k; SFX.click();
+        if (k === "⌫") v = v.slice(0, -1); else if (k === "🆗") { if (v.length === 4) check(); return; } else if (v.length < 4) v += k;
+        draw(); if (v.length === 4) setTimeout(check, 250);
+      });
+    },
+    hint(ctx, n) { return ["Курочка ходить на двох лапках 🐔", "Світлофор: червоний, жовтий, зелений 🚦", "Порахуй пальчики: ✋", "Пн, Вт, Ср, Чт, Пт, Сб, Нд — порахуй! 📅"][n] || null; } },
+
+  { level: 1, loc: "Турнік", title: "Підтягування",
+    intro: "Покажи силу! Тисни кнопку швидко-швидко, щоб підтягнутися до перекладини. Треба 5 підтягувань, і не зупиняйся, бо сили тануть!",
+    win: "5 підтягувань! Справжня чемпіонка 💪🏆",
+    render(el, done, ctx) {
+      el.innerHTML = `<svg class="tur" viewBox="0 0 200 150"><rect x="0" y="130" width="200" height="20" fill="#8fd16a"/><path d="M40 18V140M160 18V140" stroke="#3a86ff" stroke-width="8" stroke-linecap="round"/><path d="M36 26H164" stroke="#9aa5b1" stroke-width="6" stroke-linecap="round"/><path d="M36 26H164" stroke="${INK}" stroke-width="1.5" opacity=".5"/>
+        <g id="tb"><path id="arms" d="" stroke="${INK}" stroke-width="5" stroke-linecap="round" fill="none"/><svg id="th" x="70" y="80" width="60" height="60" viewBox="0 0 100 100">${avatar(HERO)}</svg></g></svg>
+        <div class="pbar"><i id="pf"></i></div><div class="score">💪 <b id="pc">0</b> / 5</div><button class="btn big pink tapbtn" id="tap">Тягни! 💪</button>`;
+      const th = el.querySelector("#th"), arms = el.querySelector("#arms"), pf = el.querySelector("#pf"), pc = el.querySelector("#pc");
+      let p = 0, count = 0, last = performance.now(), slowUntil = 0, raf, over = false;
+      const tap = e => { e.preventDefault(); if (over) return; p += 11; tone(300 + p * 4, .05, "square", 0, .03);
+        if (p >= 100) { p = 0; count++; pc.textContent = count; SFX.pop(); if (count >= 5) { over = true; setTimeout(done, 500); } } };
+      el.querySelector("#tap").addEventListener("pointerdown", tap);
+      function loop(now) {
+        const dt = Math.min(.1, (now - last) / 1000); last = now;
+        p = Math.max(0, p - dt * 19 * (now < slowUntil ? .3 : 1));
+        const y = 82 - p * .66; th.setAttribute("y", y);
+        arms.setAttribute("d", `M86 26 L84 ${y + 34} M114 26 L116 ${y + 34}`);
+        pf.style.width = p + "%"; pf.style.background = now < slowUntil ? "#5bc0eb" : "";
+        if (!over) raf = requestAnimationFrame(loop);
+      }
+      raf = requestAnimationFrame(loop);
+      ctx.destroy = () => cancelAnimationFrame(raf);
+      ctx.slow = () => slowUntil = performance.now() + 8000;
+      ctx.plus = () => { if (count >= 4) return false; count++; pc.textContent = count; return true; };
+    },
+    hint(ctx, n) {
+      if (n === 0 || n === 2) { ctx.slow(); return "Я тебе підстрахую! 8 секунд сили тануть повільніше 💪"; }
+      if (n === 1) return ctx.plus() ? "Одне підтягування зараховую тобі! 😉" : "Ти й так майже все! Ще трошки!";
+      return null;
+    } },
+
+  { level: 1, loc: "Садок", title: "Яблучний дощ",
+    intro: "У садку з яблунь падають яблука! Спіймай 12 штук у кошик, але черв'ячків 🐛 не лови, бо вони з'їдять яблуко!",
+    win: "Повний кошик яблук! 🍎🍏",
+    render(el, done, ctx) {
+      const GOAL = 12, W = 400, H = 440;
+      el.innerHTML = `<div class="score">🧺 <b id="sc">0</b> / ${GOAL}</div><canvas class="game" width="${W}" height="${H}"></canvas><div class="small">Рухай кошик мишкою або пальцем ↔️</div>`;
+      const cv = el.querySelector("canvas"), g = cv.getContext("2d"), sc = el.querySelector("#sc");
+      let bx = W / 2, items = [], score = 0, last = performance.now(), spawn = 0, slowUntil = 0, flash = 0, raf, over = false;
+      const setX = e => { const r = cv.getBoundingClientRect(); bx = Math.max(40, Math.min(W - 40, (e.clientX - r.left) / r.width * W)); };
+      cv.addEventListener("pointermove", setX); cv.addEventListener("pointerdown", setX);
+      const EF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      function loop(now) {
+        const dt = Math.min(50, now - last) / 16.67; last = now; const sf = now < slowUntil ? .4 : 1;
+        spawn -= dt * sf;
+        if (spawn <= 0) { spawn = 34 + Math.random() * 22; const bad = Math.random() < .23; items.push({ x: 30 + Math.random() * (W - 60), y: 70, v: 2.2 + Math.random() * 1.5 + score * .07, e: bad ? "🐛" : (Math.random() < .5 ? "🍎" : "🍏"), bad }); }
+        const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#bde6ff"); sky.addColorStop(1, "#d9f7c5"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+        g.fillStyle = "#8fd16a"; g.fillRect(0, H - 30, W, 30);
+        g.fillStyle = "#3fa34d"; g.strokeStyle = INK; g.lineWidth = 3;
+        for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(i * 80 + 20, 20, 55, 0, 7); g.fill(); g.stroke(); }
+        g.font = "34px " + EF; g.textAlign = "center"; g.textBaseline = "middle";
+        for (const it of items) {
+          it.y += it.v * dt * sf;
+          if (it.y > H - 75 && it.y < H - 35 && Math.abs(it.x - bx) < 46) {
+            it.hit = true;
+            if (it.bad) { score = Math.max(0, score - 1); SFX.bad(); flash = 12; } else { score++; SFX.pop(); }
+            sc.textContent = score;
+          }
+          if (!it.hit) g.fillText(it.e, it.x, it.y);
+        }
+        items = items.filter(it => !it.hit && it.y < H + 30);
+        // кошик
+        g.fillStyle = flash > 0 ? "#ef476f" : "#d08c4a"; flash = Math.max(0, flash - dt);
+        g.beginPath(); g.moveTo(bx - 46, H - 62); g.lineTo(bx + 46, H - 62); g.lineTo(bx + 34, H - 22); g.lineTo(bx - 34, H - 22); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.arc(bx, H - 62, 34, Math.PI, 0); g.stroke();
+        g.strokeStyle = "#a5652d"; g.beginPath(); g.moveTo(bx - 40, H - 48); g.lineTo(bx + 40, H - 48); g.moveTo(bx - 37, H - 35); g.lineTo(bx + 37, H - 35); g.stroke(); g.strokeStyle = INK;
+        if (now < slowUntil) { g.font = "bold 18px Comfortaa"; g.fillStyle = INK; g.fillText("🐢 повільно...", W / 2, 105); }
+        if (score >= GOAL && !over) { over = true; setTimeout(done, 400); return; }
+        raf = requestAnimationFrame(loop);
+      }
+      raf = requestAnimationFrame(loop);
+      ctx.destroy = () => cancelAnimationFrame(raf);
+      ctx.slow = () => slowUntil = performance.now() + 6000;
+      ctx.add = k => { score = Math.min(GOAL - 1, score + k); sc.textContent = score; };
+    },
+    hint(ctx, n) {
+      if (n === 0 || n === 2) { ctx.slow(); return "Чарівне слово... ПОВІЛЬНО! 🐢 Яблука падатимуть повільніше 6 секунд"; }
+      if (n === 1) { ctx.add(3); return "Я тут назбирав(-ла) 3 яблучка, кидаю тобі в кошик! 🍎🍎🍎"; }
+      return null;
+    } },
+
+  { level: 1, loc: "Вольєр", title: "Нагодуй песика",
+    intro: `${CONFIG.dogName} голодний! Він показує, з яких мисок хоче їсти. Запам'ятай порядок і повтори. Три раунди!`,
+    win: `${CONFIG.dogName} ситий і щасливий! Він щось винюхав біля старого люка... 🐶`,
+    render(el, done, ctx) {
+      const cols = ["#ef476f", "#5bc0eb", "#ffd23f", "#7bd389"], icons = ["🦴", "🍖", "🧀", "🥕"], fr = [330, 415, 494, 587];
+      el.innerHTML = `<div class="dog">🐶<div class="dogsay" id="ds">Гав! Натисни «Почати»</div></div><div class="bowls">${cols.map((c, i) => `<button class="bowl" data-i="${i}" style="--c:${c}">${icons[i]}</button>`).join("")}</div><div class="small">Раунд <b id="rd">1</b> / 3</div><button class="btn green" id="go">Почати 🐾</button>`;
+      let seq = [], round = 0, inp = 0, busy = true, adv = false, timers = []; const bowls = [...el.querySelectorAll(".bowl")];
+      const T = (f, ms) => timers.push(setTimeout(f, ms));
+      const say = t => el.querySelector("#ds").textContent = t;
+      const lit = (i, ms = 420) => { bowls[i].classList.add("lit"); tone(fr[i], .3, "triangle"); T(() => bowls[i].classList.remove("lit"), ms); };
+      const play = () => { busy = true; inp = 0; say("Дивись уважно... 👀"); seq.forEach((v, k) => T(() => lit(v), 700 + k * 650)); T(() => { busy = false; say("Тепер ти! 🐾"); }, 700 + seq.length * 650); };
+      const newRound = () => { adv = false; el.querySelector("#rd").textContent = round + 1; seq = Array.from({ length: 3 + round }, () => Math.floor(Math.random() * 4)); play(); };
+      el.querySelector("#go").onclick = e => { e.target.remove(); newRound(); };
+      bowls.forEach(b => b.onclick = () => {
+        if (busy) return; const i = +b.dataset.i; lit(i, 250);
+        if (i !== seq[inp]) { SFX.bad(); say("Гав! Не та миска! Ще раз..."); busy = true; T(play, 1100); return; }
+        if (++inp < seq.length) return;
+        busy = true; adv = true; round++;
+        if (round === 3) { say("Гав-гав! Дякую, я ситий! 💛"); T(done, 1000); } else { say("Смакота! Ще раунд!"); T(newRound, 1100); }
+      });
+      ctx.replay = () => { if (!seq.length || adv) return false; timers.forEach(clearTimeout); timers = []; bowls.forEach(b => b.classList.remove("lit")); play(); return true; };
+      ctx.destroy = () => timers.forEach(clearTimeout);
+    },
+    hint(ctx, n) { if (n >= 3) return null; return ctx.replay() ? "Я покажу ще раз, дивись уважно! 👀" : "Спочатку натисни «Почати», а я підкажу, коли треба буде!"; } },
+
+  { level: 2, loc: "Полиці з банками", title: "Ліхтарик у темряві",
+    intro: "Між банками з огірками хтось заховав три речі. Свіч ліхтариком і натисни на кожну, коли знайдеш!",
+    win: "Ключ, свічка і записка знайдені! У записці сказано: «Скриня в кутку» 📜",
+    render(el, done, ctx) {
+      const tg = [{ e: "🗝️", n: "ключ" }, { e: "🕯️", n: "свічку" }, { e: "📜", n: "записку" }];
+      const junk = ["🫙", "🫙", "🫙", "📦", "🕸️", "🥔", "🧹", "🪣", "🐭", "🥫", "🫙", "📦", "🥔", "🕷️", "🧺", "🪵", "🫙", "🥫", "🍷", "🫙", "🧤"];
+      el.innerHTML = `<div class="small">Знайди: ${tg.map((t, i) => `<span class="find" id="f${i}">${t.e} ${t.n}</span>`).join(" ")}</div><div class="cellar"></div>`;
+      const cel = el.querySelector(".cellar");
+      const cells = shuffle(Array.from({ length: 24 }, (_, i) => i));
+      let html = "";
+      const pos = k => { const c = cells[k]; return [(c % 6) * 16.66 + 8.3 + (Math.random() * 6 - 3), Math.floor(c / 6) * 25 + 12.5 + (Math.random() * 8 - 4)]; };
+      junk.forEach((e, k) => { const [x, y] = pos(k); html += `<span class="it" style="left:${x}%;top:${y}%">${e}</span>`; });
+      tg.forEach((t, i) => { const [x, y] = pos(junk.length + i); t.x = x; t.y = y; html += `<span class="it tg" data-i="${i}" style="left:${x}%;top:${y}%">${t.e}</span>`; });
+      cel.innerHTML = html + `<div class="torch"></div>`;
+      const mv = e => { const r = cel.getBoundingClientRect(); cel.style.setProperty("--x", (e.clientX - r.left) + "px"); cel.style.setProperty("--y", (e.clientY - r.top) + "px"); };
+      cel.addEventListener("pointermove", mv); cel.addEventListener("pointerdown", mv);
+      let got = 0;
+      cel.querySelectorAll(".tg").forEach(s => s.onclick = () => {
+        const i = +s.dataset.i; if (tg[i].got) return; tg[i].got = true; got++;
+        s.classList.add("got"); el.querySelector("#f" + i).classList.add("got"); SFX.pop();
+        if (got === tg.length) setTimeout(done, 700);
+      });
+      ctx.flash = () => { cel.classList.add("lit"); setTimeout(() => cel.classList.remove("lit"), 1000); };
+      ctx.where = () => { const t = tg.find(t => !t.got); return t ? `Здається, ${t.n} десь ${t.y < 50 ? "вгорі" : "внизу"}, ${t.x < 50 ? "зліва" : "справа"} 🧐` : null; };
+    },
+    hint(ctx, n) {
+      if (n === 0 || n === 2) { ctx.flash(); return "Я на мить увімкну світло! 💡 Дивись уважно!"; }
+      if (n === 1) return ctx.where();
+      return null;
+    } },
+
+  { level: 2, loc: "Стара скриня", title: "Чарівний замок",
+    intro: "На скрині замок із літерами. Склади слово: те, що лежить усередині! Підказка: це дарують на свята 🎁",
+    win: "Замок клацнув... Скриня відчиняється!",
+    render(el, done, ctx) {
+      const W = CONFIG.finalWord.toUpperCase(), letters = shuffle([...W]);
+      el.innerHTML = `<div class="slots">${[...W].map(() => `<span class="slot"></span>`).join("")}</div><div class="letters">${letters.map(c => `<button class="btn let" data-c="${c}">${c}</button>`).join("")}</div>`;
+      let p = 0; const slots = [...el.querySelectorAll(".slot")], btns = [...el.querySelectorAll(".let")];
+      btns.forEach(b => b.onclick = () => {
+        if (b.disabled) return;
+        if (b.dataset.c === W[p]) { slots[p].textContent = W[p]; slots[p].classList.add("ok"); b.disabled = true; b.classList.add("used"); p++; SFX.click(); if (p === W.length) { SFX.ok(); setTimeout(done, 700); } }
+        else { SFX.bad(); b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 400); }
+      });
+      ctx.reveal = () => { const b = btns.find(b => !b.disabled && b.dataset.c === W[p]); if (!b) return null; b.classList.add("glow"); setTimeout(() => b.classList.remove("glow"), 2500); return W[p]; };
+    },
+    hint(ctx, n) { if (n >= 3) return null; const c = ctx.reveal(); return c ? `Наступна літера — «${c}»! Я її підсвітив(-ла) ✨` : null; } },
+];
+
+/* ---------- СТАН ---------- */
+const SAVE = "lyaflyan_quest_v1";
+let S = JSON.parse(LS.get(SAVE) || "null") || fresh();
+function fresh() { return { done: 0, unlocked: -1, helpers: CONFIG.helpers.map((_, i) => i), phase: "intro" }; }
+const save = () => LS.set(SAVE, JSON.stringify(S));
+const curLevel = () => S.phase === "final" ? 2 : TASKS[Math.min(S.done, TASKS.length - 1)].level;
+let heroPos = null, ctx = null;
+
+/* ---------- HUD ---------- */
+function renderHud() {
+  const L = LEVELS[curLevel()];
+  $("#hud").innerHTML = `<div class="pill">${L.icon} Рівень ${curLevel() + 1}: ${L.name}</div>
+  <div class="pill starbar">${TASKS.map((_, i) => `<span class="${i < S.done ? "on" : ""}">⭐</span>`).join("")}</div>
+  <div class="pill" title="Помічники">${S.helpers.length ? S.helpers.map(i => avSvg(CONFIG.helpers[i], "av")).join("") : "😶 сама"}</div>
+  <button class="btn iconbtn" id="mute">${muted ? "🔇" : "🔊"}</button><button class="btn iconbtn" id="rst" title="Почати спочатку">↺</button>`;
+  $("#mute").onclick = () => { muted = !muted; LS.set("q_muted", muted ? "1" : "0"); renderHud(); };
+  $("#rst").onclick = () => openModal(`<h2>Почати спочатку?</h2><p>Увесь прогрес зникне, а помічники повернуться.</p><button class="btn" id="no">Ні</button> <button class="btn pink" id="yes">Так, спочатку</button>`, m => {
+    m.querySelector("#no").onclick = closeModal; m.querySelector("#yes").onclick = () => { S = fresh(); save(); heroPos = null; route(); };
+  });
+}
+
+/* ---------- КАРТА ---------- */
+function renderMap() {
+  const li = curLevel(), L = LEVELS[li];
+  if (!heroPos || heroPos.l !== li) {
+    const prev = L.spots.find(sp => sp.t === S.done - 1);
+    heroPos = { l: li, x: prev ? prev.x - 45 : L.start[0], y: prev ? prev.y + 15 : L.start[1] };
+  }
+  let spots = "";
+  L.spots.forEach(sp => {
+    const st = sp.t < S.done ? "done" : sp.t === S.done && S.phase === "map" ? "cur" : "lock";
+    const fill = st === "done" ? "#7bd389" : st === "cur" ? "#ffd23f" : "#d8d8d8", txt = st === "done" ? "✓" : st === "cur" ? "!" : "?";
+    spots += `<g class="spot ${st}" data-t="${sp.t}" transform="translate(${sp.x},${sp.y})" ${st === "lock" ? 'opacity=".85"' : ""}>
+      ${st === "cur" ? `<circle class="ring" r="24" fill="none" stroke="#fff" stroke-width="4"/>` : ""}
+      <g class="bob"><circle r="24" fill="${fill}" stroke="${INK}" stroke-width="4"/><text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="${INK}">${txt}</text></g>
+      ${label(0, 42, sp.label, 14, st === "cur" ? "#fff" : "#f1f1f1")}</g>`;
+  });
+  const nw = HERO.name.length * 8.5 + 22;
+  $("#map").innerHTML = `<svg viewBox="0 0 1000 640">${L.map()}${spots}
+    <g id="hero" transform="translate(${heroPos.x},${heroPos.y})" pointer-events="none"><svg x="-34" y="-74" width="68" height="68" viewBox="0 0 100 100">${avatar(HERO)}</svg>
+    <rect x="${-nw / 2}" y="-6" width="${nw}" height="22" rx="11" fill="#ff8fb1" stroke="${INK}" stroke-width="3"/><text y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${HERO.name}</text></g>
+  </svg>${L.dark ? '<div id="dark"></div>' : ""}`;
+  if (L.dark) {
+    setDark(heroPos.x / 10, heroPos.y / 6.4);
+    $("#map").onpointermove = e => { const r = $("#map").getBoundingClientRect(); setDark((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); };
+  } else $("#map").onpointermove = null;
+  $("#map").querySelectorAll(".spot.cur").forEach(g => g.onclick = () => { SFX.click(); const sp = L.spots.find(s => s.t === +g.dataset.t); walk(sp.x - 45, sp.y + 15, () => ((S.unlocked ?? -1) >= sp.t ? openTask(sp.t) : openGate(sp.t))); });
+  $("#map").querySelectorAll(".spot.lock").forEach(g => g.onclick = () => { SFX.bad(); g.classList.add("shake"); setTimeout(() => g.classList.remove("shake"), 400); });
+}
+function setDark(xp, yp) { const d = $("#dark"); if (d) { d.style.setProperty("--x", xp + "%"); d.style.setProperty("--y", yp + "%"); } }
+let walking = false;
+function walk(tx, ty, cb) {
+  if (walking) return; walking = true;
+  const h = $("#hero"), sx = heroPos.x, sy = heroPos.y, t0 = performance.now(), dur = Math.max(350, Math.hypot(tx - sx, ty - sy) * 1.4);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    heroPos.x = sx + (tx - sx) * e; heroPos.y = sy + (ty - sy) * e - Math.abs(Math.sin(k * Math.PI * 6)) * 8;
+    h.setAttribute("transform", `translate(${heroPos.x},${heroPos.y})`);
+    if (LEVELS[curLevel()].dark) setDark(heroPos.x / 10, heroPos.y / 6.4);
+    if (k < 1) requestAnimationFrame(step); else { heroPos.y = ty; walking = false; cb(); }
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- МОДАЛКИ ---------- */
+function openModal(html, after, cls = "") { const m = $("#mcard"); m.className = "card " + cls; m.innerHTML = html; $("#modal").classList.add("open"); m.scrollTop = 0; m.style.animation = "none"; m.offsetHeight; m.style.animation = ""; after && after(m); }
+function closeModal() { $("#modal").classList.remove("open"); if (ctx && ctx.destroy) ctx.destroy(); ctx = null; }
+
+const norm = w => w.toLowerCase().replace(/[\s'’ʼ`"«».,!]/g, "").replace(/ё/g, "е");
+function openGate(t) {
+  const T = TASKS[t], where = CONFIG.noteHints[t] || `Вона схована десь тут: <b>${T.loc}</b>`;
+  openModal(`<button class="btn x" id="cls">✕</button><span class="tag">${LEVELS[T.level].icon} ${T.loc} · Завдання ${t + 1}/${TASKS.length}</span>
+    <h2>🔒 Завдання замкнене</h2><div class="scroll-ic">📜</div>
+    <p class="intro">Щоб відкрити завдання, знайди <b>справжню паперову записку</b> з чарівним словом!<br>${where}</p>
+    <form id="gf" class="gate"><input id="gw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Чарівне слово..."><button class="btn green">Відкрити 🔓</button></form>
+    <p class="small" id="gmsg">&nbsp;</p>`, m => {
+    m.querySelector("#cls").onclick = () => { closeModal(); renderMap(); };
+    const inp = m.querySelector("#gw"), msg = m.querySelector("#gmsg"), form = m.querySelector("#gf");
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (!inp.value.trim()) return;
+      if (norm(inp.value) === norm(CONFIG.codes[t])) {
+        SFX.ok(); S.unlocked = t; save(); msg.innerHTML = "<b>✨ Правильно! Замок відкривається...</b>";
+        m.querySelector(".scroll-ic").textContent = "🔓"; setTimeout(() => openTask(t), 900);
+      } else {
+        SFX.bad(); form.classList.add("shake"); setTimeout(() => form.classList.remove("shake"), 400);
+        msg.textContent = ["Ні, не те слово 🙈 Пошукай записку ще!", "Замок не піддається... 🔒", "Хм, на записці точно було інше слово 🤔"][Math.floor(Math.random() * 3)];
+        inp.select();
+      }
+    };
+    setTimeout(() => inp.focus(), 350);
+  });
+}
+function openTask(t) {
+  const T = TASKS[t]; let hints = 0; const used = new Set();
+  openModal(`<button class="btn x" id="cls">✕</button><div class="tgrid"><div class="thead"><span class="tag">${LEVELS[T.level].icon} ${T.loc} · Завдання ${t + 1}/${TASKS.length}</span><h2>${T.title}</h2><p class="intro">${T.intro}</p></div><div class="tgame" id="game"></div>
+    <div class="helpers-row thelp"><div class="hr-title">${S.helpers.length ? "🙋 Попроси помічника про підказку (кожен підказує один раз):" : "💪 Помічників більше немає. Це завдання тільки для тебе!"}</div>
+    <div class="hr-list">${S.helpers.map(i => `<button class="hbtn" data-h="${i}">${avSvg(CONFIG.helpers[i])}${CONFIG.helpers[i].name}</button>`).join("")}</div>
+    <div id="bubble" class="hidden"></div></div></div>`, m => {
+    m.querySelector("#cls").onclick = () => { closeModal(); renderMap(); };
+    ctx = {};
+    T.render(m.querySelector("#game"), () => taskDone(t), ctx);
+    m.querySelectorAll(".hbtn").forEach(b => b.onclick = () => {
+      const h = CONFIG.helpers[+b.dataset.h]; let txt;
+      if (used.has(b.dataset.h)) txt = "Від мене вже була підказка 😅 Спитай когось іншого!";
+      else { used.add(b.dataset.h); b.classList.add("used"); txt = T.hint(ctx, hints); if (txt) hints++; else txt = JOKES[Math.floor(Math.random() * JOKES.length)]; }
+      SFX.pop();
+      const bub = m.querySelector("#bubble"); bub.className = "bubble"; bub.innerHTML = `${avSvg(h)}<div><b>${h.name}:</b><br>${txt}</div>`;
+      bub.style.animation = "none"; bub.offsetHeight; bub.style.animation = "";
+    });
+  }, "task");
+}
+
+const nextPhase = () => TASKS[S.done].level !== TASKS[S.done - 1].level ? "levelIntro" : "map";
+function taskDone(t) {
+  if (ctx && ctx.destroy) ctx.destroy(); ctx = null;
+  S.done = t + 1;
+  const last = S.done >= TASKS.length, expel = !last && t > 0 && S.helpers.length > 0;
+  S.phase = last ? "final" : expel ? "expel" : nextPhase();
+  save(); SFX.win(); confetti(90); renderHud();
+  if (last) return showFinal();
+  renderMap();
+  openModal(`<h1>Ура! ⭐</h1><div class="heroBig">${avSvg(HERO)}</div><p class="intro"><b>${TASKS[t].win}</b></p>
+    ${t === 0 ? `<p class="intro">Це була <b>розминка</b>, тому цього разу всі помічники залишаються 😊<br>Але далі після кожного завдання хтось піде... 😈</p>` : ""}
+    <p class="small">Зірок зібрано: ${S.done} з ${TASKS.length}</p><button class="btn big green" id="nx">Далі ➜</button>`, m => m.querySelector("#nx").onclick = expel ? showExpel : route);
+}
+
+function showExpel() {
+  const left = S.helpers.length;
+  openModal(`<h2>😈 Час прощатися...</h2><p class="intro">За правилами гри після кожного завдання <b>один помічник має піти</b>.<br>Кого виганяємо?</p>
+    <div class="expel">${S.helpers.map(i => `<button class="hbtn" data-h="${i}">${avSvg(CONFIG.helpers[i])}${CONFIG.helpers[i].name}</button>`).join("")}</div>
+    <p class="small">${left === 1 ? "Залишився останній... Далі доведеться самій!" : `Зараз помічників: ${left}`}</p>`, m => {
+    m.querySelectorAll(".hbtn").forEach(b => b.onclick = () => {
+      const i = +b.dataset.h, h = CONFIG.helpers[i];
+      m.querySelectorAll(".hbtn").forEach(x => x.onclick = null);
+      b.classList.add("fly"); SFX.whoosh();
+      setTimeout(() => {
+        S.helpers = S.helpers.filter(x => x !== i); afterExpel(); renderHud();
+        openModal(`<div class="heroBig" style="filter:saturate(.6)">${avSvg(h)}</div><div class="bubble" style="justify-content:center"><div><b>${h.name}:</b> «${h.bye}»</div></div>
+          <p class="intro">${h.name} покидає команду. ${S.helpers.length ? `Залишилось помічників: <b>${S.helpers.length}</b>` : "<b>Помічників більше немає...</b>"}</p><button class="btn big" id="nx">Продовжити ➜</button>`, mm => mm.querySelector("#nx").onclick = route);
+      }, 850);
+    });
+  });
+}
+function afterExpel() {
+  S.phase = S.done >= TASKS.length ? "final" : nextPhase();
+  save();
+}
+
+function showIntro() {
+  openModal(`<h1>Таємниця скарбу 💎</h1><div class="heroBig">${avSvg(HERO)}</div>
+    <p class="intro">Привіт, <b>${HERO.name}</b>! Цей квест створено спеціально для тебе. Десь у нашому домі захований скарб, і знайти його можеш тільки ти!</p>
+    <p class="intro">На тебе чекають <b>3 рівні</b> (будинок 🏠, подвір'я 🌳 і таємничий підвал 🕯️) та <b>9 завдань</b>. Кожне завдання замкнене: біля нього захована <b>справжня паперова записка</b> з чарівним словом 📜</p>
+    <p class="intro">Тобі допомагатимуть 7 вірних помічників, і в кожного можна попросити підказку. Але є підступне правило: <b>після кожного завдання (крім розминки) одного помічника доведеться вигнати!</b> 😈 А останнє завдання ти пройдеш зовсім сама.</p>
+    <div class="lineup">${CONFIG.helpers.map(h => `<div class="h">${avSvg(h)}${h.name}</div>`).join("")}</div>
+    <button class="btn big pink" id="go">Почати пригоду! 🚀</button>`, m => m.querySelector("#go").onclick = () => { SFX.ok(); S.phase = "levelIntro"; save(); route(); });
+}
+function showLevelIntro() {
+  const li = curLevel(), L = LEVELS[li];
+  openModal(`<span class="tag">Рівень ${li + 1} з 3</span><h1>${L.icon} ${L.name}</h1><p class="intro">${L.intro}</p>
+    <p class="small">Натискай на жовті позначки <b>!</b> на карті, щоб іти до завдання.</p><button class="btn big green" id="go">Вперед! ➜</button>`, m => m.querySelector("#go").onclick = () => { SFX.click(); S.phase = "map"; save(); route(); });
+}
+
+function showFinal() {
+  renderHud(); heroPos = null; renderMap();
+  openModal(`<h1>🏆 Вітаю! 🏆</h1><p class="intro"><b>Ти пожертвувала всіма помічниками і пройшла цей шлях до самого кінця, сама!</b> Замок клацнув, перед тобою відкрита скриня. Це твій момент, ${HERO.name}!</p>
+    <div class="chest" id="chest"><svg viewBox="0 0 220 200">
+      <g class="glow"><circle cx="110" cy="95" r="80" fill="#fff59d" opacity=".55"/>${emo(60, 60, "✨", 26)}${emo(165, 50, "✨", 22)}${emo(110, 30, "💎", 34)}</g>
+      <ellipse cx="110" cy="186" rx="85" ry="10" fill="rgba(0,0,0,.2)"/>
+      <rect x="30" y="100" width="160" height="80" rx="8" fill="#a0522d" stroke="${INK}" stroke-width="5"/><rect x="100" y="100" width="20" height="80" fill="#ffd23f" stroke="${INK}" stroke-width="4"/>
+      <g class="lid"><path d="M30 100 Q30 50 110 50 Q190 50 190 100Z" fill="#cd853f" stroke="${INK}" stroke-width="5"/><rect x="100" y="52" width="20" height="48" fill="#ffd23f" stroke="${INK}" stroke-width="4"/></g>
+      <rect x="98" y="108" width="24" height="24" rx="4" fill="#ffd23f" stroke="${INK}" stroke-width="4"/></svg></div>
+    <button class="btn big pink" id="open">Відкрити скриню! 🗝️</button><div id="after"></div>`, m => {
+    m.querySelector("#open").onclick = e => {
+      e.target.remove(); m.querySelector("#chest").classList.add("open"); SFX.win(); confetti(260);
+      setTimeout(() => {
+        m.querySelector("#after").innerHTML = `<h1>🎉 СЮРПРИЗ! 🎉</h1><p class="intro">А помічники насправді нікуди не йшли: вони сховалися, щоб привітати тебе!</p>
+          <div class="lineup">${avSvg(HERO).replace("<svg", '<svg style="width:84px;height:84px"')}${CONFIG.helpers.map(h => `<div class="h">${avSvg(h)}${h.name}</div>`).join("")}</div>
+          <div class="final-msg"><b>${HERO.name}!</b>\n${CONFIG.finalMessage}</div><br><button class="btn" id="again">↺ Пройти ще раз</button>`;
+        m.querySelector("#again").onclick = () => { S = fresh(); save(); heroPos = null; route(); };
+        setTimeout(() => confetti(200), 600);
+      }, 900);
+    };
+  });
+}
+
+/* ---------- КОНФЕТІ ---------- */
+function confetti(n) {
+  const cv = $("#confetti"), g = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#ef476f", "#ffd23f", "#06d6a0", "#118ab2", "#ff8fb1", "#c77dff"];
+  const P = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+  let t = 0;
+  (function f() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); g.restore(); });
+    if (++t < 200) requestAnimationFrame(f); else g.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+/* ---------- МАРШРУТ ---------- */
+function route() {
+  if (ctx && ctx.destroy) ctx.destroy(); ctx = null;
+  renderHud();
+  if (S.phase === "final") return showFinal();
+  renderMap();
+  if (S.phase === "intro") showIntro();
+  else if (S.phase === "levelIntro") showLevelIntro();
+  else if (S.phase === "expel") showExpel();
+  else closeModal();
+}
+// швидкий перехід для перевірки: посилання з #level1, #level2 або #level3
+const JUMP = { "#level1": 0, "#level2": 3, "#level3": 7 }[location.hash];
+if (JUMP !== undefined) {
+  S = fresh(); S.done = JUMP; S.unlocked = JUMP - 1; S.helpers = S.helpers.slice(Math.max(0, Math.min(JUMP - 1, 7))); S.phase = JUMP ? "levelIntro" : "intro"; save();
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+}
+$("#portraitOk").onclick = () => document.body.classList.add("portrait-ok");
+route();
+</script>
+</body>
+</html>
