@@ -207,7 +207,7 @@ const CONFIG = {
   codes: ["яблуко", "груша", "виноград", "апельсин", "диня", "кавун", "черешня", "персик", "мандарин"],
   // Де шукати записку (можна вписати справжнє місце, напр. "під магнітом на холодильнику").
   // Порожньо: показується назва місця з карти.
-  noteHints: ["Вона лежить на кухні, в <b>чистій каструлі</b> 🍲", "", "", "", "", "", "", "", ""],
+  noteHints: ["Вона лежить на кухні, в <b>чистій каструлі</b> 🍲", "Цього разу записка не паперова! Шукай у <b>татовому комп'ютері</b>: на робочому столі є блокнот під назвою <b>«не заходити»</b> 💻🤫", "", "", "", "", "", "", ""],
   dogName: "Песик",
   finalWord: "ПОДАРУНОК",
   finalMessage:
@@ -835,7 +835,7 @@ function openGate(t) {
   const T = TASKS[t], where = CONFIG.noteHints[t] || `Вона схована десь тут: <b>${T.loc}</b>`;
   openModal(`<button class="btn x" id="cls">✕</button><span class="tag">${LEVELS[T.level].icon} ${T.loc} · Завдання ${t + 1}/${TASKS.length}</span>
     <h2>🔒 Завдання замкнене</h2><div class="scroll-ic">📜</div>
-    <p class="intro">Щоб відкрити завдання, знайди <b>справжню паперову записку</b> з чарівним словом!<br>${where}</p>
+    <p class="intro">Щоб відкрити завдання, знайди <b>записку</b> з чарівним словом!<br>${where}</p>
     <form id="gf" class="gate"><input id="gw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Чарівне слово..."><button class="btn green">Відкрити 🔓</button></form>
     <p class="small" id="gmsg">&nbsp;</p>`, m => {
     m.querySelector("#cls").onclick = () => { closeModal(); renderMap(); };
