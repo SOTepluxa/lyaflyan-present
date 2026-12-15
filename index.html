@@ -101,6 +101,8 @@ h1{font-size:2.2em}h2{font-size:1.8em}
 .god.right{background:#d8f5d0;opacity:.85}.god.wrong{animation:shake .4s;background:#ffd6d6}
 .cshud{display:flex;justify-content:space-between;background:#1d2733;color:#ffd23f;font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:.9em;margin-bottom:6px}
 .cshud.crypto{background:#3a2a10}
+.clothbox{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px;margin:4px auto 10px;width:190px}
+.cloth{width:100%;height:auto;display:block}
 .riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
@@ -172,6 +174,7 @@ canvas.game{width:100%;max-width:400px;border:3px solid var(--ink);border-radius
   body.portrait-ok #map{width:900px}
 }
 @media (orientation:landscape) and (max-height:520px){
+  .clothbox{width:130px;margin:2px auto 6px}
   .cframe{max-width:none;width:auto;height:46vh;margin:2px auto 6px}
   #hud{padding:4px 6px;gap:5px}
   .pill{padding:2px 9px;font-size:.75em;box-shadow:0 2px 0 var(--ink)}
@@ -862,34 +865,59 @@ const TASKS = [
     },
     hint(ctx) { return ctx.cut() ? "Я прибрав(-ла) два неправильні варіанти 😉" : null; } },
 
-  { level: 2, loc: "Полиці з банками", title: "Ліхтарик у темряві",
-    intro: "Між банками з огірками хтось заховав три речі. Свіч ліхтариком і натисни на кожну, коли знайдеш!",
-    win: "Ключ, свічка і записка знайдені! У записці сказано: «Шукай шланг серед ящиків» 📜",
+  { level: 2, loc: "Полиці з банками", title: "Модний вирок",
+    intro: "На полицях між банками хтось розклав одяг 👕 Худі, світшот, кардиган... Подивись на кожну річ і скажи, як вона правильно називається!",
+    win: "Модний вирок: ти справжня стилістка! 👗✨ А під одягом знайшлася записка: «Шукай шланг серед ящиків» 📜",
     render(el, done, ctx) {
-      const tg = [{ e: "🗝️", n: "ключ" }, { e: "🕯️", n: "свічку" }, { e: "📜", n: "записку" }];
-      const junk = ["🫙", "🫙", "🫙", "📦", "🕸️", "🥔", "🧹", "🪣", "🐭", "🥫", "🫙", "📦", "🥔", "🕷️", "🧺", "🪵", "🫙", "🥫", "🍷", "🫙", "🧤"];
-      el.innerHTML = `<div class="small">Знайди: ${tg.map((t, i) => `<span class="find" id="f${i}">${t.e} ${t.n}</span>`).join(" ")}</div><div class="cellar"></div>`;
-      const cel = el.querySelector(".cellar");
-      const cells = shuffle(Array.from({ length: 24 }, (_, i) => i));
-      let html = "";
-      const pos = k => { const c = cells[k]; return [(c % 6) * 16.66 + 8.3 + (Math.random() * 6 - 3), Math.floor(c / 6) * 25 + 12.5 + (Math.random() * 8 - 4)]; };
-      junk.forEach((e, k) => { const [x, y] = pos(k); html += `<span class="it" style="left:${x}%;top:${y}%">${e}</span>`; });
-      tg.forEach((t, i) => { const [x, y] = pos(junk.length + i); t.x = x; t.y = y; html += `<span class="it tg" data-i="${i}" style="left:${x}%;top:${y}%">${t.e}</span>`; });
-      cel.innerHTML = html + `<div class="torch"></div>`;
-      const mv = e => { const r = cel.getBoundingClientRect(); cel.style.setProperty("--x", (e.clientX - r.left) + "px"); cel.style.setProperty("--y", (e.clientY - r.top) + "px"); };
-      cel.addEventListener("pointermove", mv); cel.addEventListener("pointerdown", mv);
-      let got = 0;
-      cel.querySelectorAll(".tg").forEach(s => s.onclick = () => {
-        const i = +s.dataset.i; if (tg[i].got) return; tg[i].got = true; got++;
-        s.classList.add("got"); el.querySelector("#f" + i).classList.add("got"); SFX.pop();
-        if (got === tg.length) setTimeout(done, 700);
-      });
-      ctx.flash = () => { cel.classList.add("lit"); setTimeout(() => cel.classList.remove("lit"), 1000); };
-      ctx.where = () => { const t = tg.find(t => !t.got); return t ? `Здається, ${t.n} десь ${t.y < 50 ? "вгорі" : "внизу"}, ${t.x < 50 ? "зліва" : "справа"} 🧐` : null; };
+      const W = (o) => {
+        const c = o.c, d = "#3d2c29", body = o.thin ? "M44 16 L76 16 L100 26 L110 86 L98 88 L88 46 L88 106 L32 106 L32 46 L22 88 L10 86 L20 26 Z" : "M40 15 L80 15 L105 25 L115 85 L100 88 L92 45 L92 106 L28 106 L28 45 L20 88 L5 85 L15 25 Z";
+        let g = "";
+        if (o.hood) g += `<path d="M38 18 Q34 -4 60 -4 Q86 -4 82 18 Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>`;
+        g += `<path d="${body}" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>`;
+        if (o.knit) for (let x = 36; x < 90; x += 8) g += `<path d="M${x} 30 V100" stroke="${d}" stroke-width="1" opacity=".18"/>`;
+        if (o.rib) g += `<rect x="28" y="98" width="64" height="8" fill="${c}" stroke="${d}" stroke-width="2.5"/><path d="M5 85 L20 88 L19 80 L6 78 Z M115 85 L100 88 L101 80 L114 78 Z" fill="${c}" stroke="${d}" stroke-width="2"/>` + [34, 42, 50, 58, 66, 74, 82].map(x => `<path d="M${x} 99 V105" stroke="${d}" stroke-width="1" opacity=".5"/>`).join("");
+        if (o.hood) g += `<path d="M44 17 Q60 34 76 17 Q70 6 60 6 Q50 6 44 17 Z" fill="#00000033" stroke="${d}" stroke-width="2.5"/><path d="M52 24 V44 M68 24 V44" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+        if (o.neck === "crew") g += `<path d="M46 15 Q60 27 74 15" fill="none" stroke="${d}" stroke-width="3"/>` + (o.rib ? `<path d="M48 18 Q60 30 72 18" fill="none" stroke="${d}" stroke-width="1.5" opacity=".6"/>` : "");
+        if (o.neck === "v") g += `<path d="M46 15 L60 44 L74 15" fill="#fff8" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>`;
+        if (o.neck === "turtle") g += `<rect x="45" y="1" width="30" height="18" rx="5" fill="${c}" stroke="${d}" stroke-width="3"/>` + [50, 56, 62, 68].map(x => `<path d="M${x + 1} 4 V16" stroke="${d}" stroke-width="1" opacity=".5"/>`).join("");
+        if (o.neck === "bomber") g += `<path d="M44 15 Q60 24 76 15 L74 22 Q60 31 46 22 Z" fill="${o.c2}" stroke="${d}" stroke-width="2.5"/>`;
+        if (o.neck === "shirt") g += `<path d="M46 14 L60 28 L52 34 L42 18 Z M74 14 L60 28 L68 34 L78 18 Z" fill="#fff" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>`;
+        if (o.zip) g += `<path d="M60 ${o.hood ? 30 : 24} V106" stroke="${d}" stroke-width="3"/>` + Array.from({ length: 13 }, (_, k) => `<path d="M57 ${34 + k * 5.5} H63" stroke="#c0c0c0" stroke-width="1.5"/>`).join("") + `<rect x="57" y="${o.hood ? 30 : 24}" width="6" height="9" rx="2" fill="#c0c0c0" stroke="${d}" stroke-width="1.5"/>`;
+        if (o.buttons) g += [36, 52, 68, 84].filter(y => y > (o.neck === "v" ? 44 : 30)).map(y => `<circle cx="60" cy="${y}" r="3" fill="#fff" stroke="${d}" stroke-width="1.5"/>`).join("") + (o.neck === "shirt" ? `<path d="M60 30 V106" stroke="${d}" stroke-width="1.5" opacity=".5"/>` : `<path d="M60 44 V106" stroke="${d}" stroke-width="2"/>`);
+        if (o.pocket === "kangaroo") g += `<path d="M42 74 H78 L84 98 H36 Z" fill="none" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>`;
+        if (o.pocket === "split") g += `<path d="M38 76 L46 96 M82 76 L74 96" stroke="${d}" stroke-width="2.5" stroke-linecap="round"/>`;
+        if (o.pocket === "chest") g += `<rect x="66" y="40" width="14" height="14" rx="2" fill="none" stroke="${d}" stroke-width="2"/>`;
+        if (o.pocket === "sleeve") g += `<rect x="98" y="44" width="9" height="12" rx="2" fill="${o.c2}" stroke="${d}" stroke-width="1.8" transform="rotate(-10 102 50)"/>`;
+        return `<svg viewBox="-6 -8 132 120" class="cloth">${g}</svg>`;
+      };
+      const ITEMS = [
+        { n: "Худі", o: { c: "#c77dff", hood: true, pocket: "kangaroo", rib: true }, h: "Є капюшон і велика кишеня спереду, а блискавки немає 🦘" },
+        { n: "Світшот", o: { c: "#4cc9f0", neck: "crew", rib: true }, h: "Ні капюшона, ні блискавки, ні гудзиків. Кругла горловина й резинки на рукавах і внизу 🔵" },
+        { n: "Зіп-худі", o: { c: "#6abe45", hood: true, zip: true, pocket: "split", rib: true }, h: "Капюшон, а спереду розстібається на блискавку 🤐" },
+        { n: "Кардиган", o: { c: "#ffb347", neck: "v", buttons: true, knit: true }, h: "В'язаний, з V-подібним вирізом і на гудзиках 🧶" },
+        { n: "Водолазка", o: { c: "#3d3d3d", neck: "turtle", thin: true }, h: "Тонка, облягає, а горло високе і закриває шию 🦒" },
+        { n: "Лонгслів", o: { c: "#ffffff", neck: "crew", thin: true }, h: "Як футболка, тільки з довгими рукавами 👕➡️" },
+        { n: "Бомбер", o: { c: "#2f5d3a", c2: "#ff9f1c", neck: "bomber", zip: true, rib: true, pocket: "sleeve" }, h: "Куртка на блискавці з резинками на комірі, рукавах і внизу, а на рукаві маленька кишенька ✈️" },
+        { n: "Сорочка", o: { c: "#a8d8ff", neck: "shirt", buttons: true, pocket: "chest" }, h: "Комір і гудзики донизу, носять і в офіс, і на свято 👔" },
+      ];
+      const order = shuffle(ITEMS.map((_, k) => k)).slice(0, 6); ctx.q = 0;
+      const show = () => {
+        const it = ITEMS[order[ctx.q]], names = shuffle([it.n, ...shuffle(ITEMS.filter(x => x !== it).map(x => x.n)).slice(0, 3)]);
+        ctx.used = 0; ctx.it = it;
+        el.innerHTML = `<div class="small"><b>Річ ${ctx.q + 1} з ${order.length}</b> · що це за одяг?</div><div class="clothbox">${W(it.o)}</div>
+          <div class="opts">${names.map(n => `<button class="btn opt" data-n="${n}">${n}</button>`).join("")}</div>`;
+        el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+          if (b.dataset.n === it.n) { b.classList.add("right"); SFX.pop(); setTimeout(() => { ctx.q++; ctx.q < order.length ? show() : done(); }, 700); }
+          else { b.classList.add("wrong"); SFX.bad(); setTimeout(() => b.classList.remove("wrong"), 500); }
+        });
+        ctx.cut = () => { const bad = [...el.querySelectorAll(".opt")].filter(b => b.dataset.n !== it.n && b.style.visibility !== "hidden"); if (bad.length < 2) return false; shuffle(bad).slice(0, 2).forEach(b => b.style.visibility = "hidden"); return true; };
+      };
+      show();
     },
-    hint(ctx, n) {
-      if (n === 0 || n === 2) { ctx.flash(); return "Я на мить увімкну світло! 💡 Дивись уважно!"; }
-      if (n === 1) return ctx.where();
+    hint(ctx) {
+      const u = ctx.used++;
+      if (u === 0) return ctx.it.h;
+      if (u === 1) return ctx.cut() ? "Я прибрав(-ла) два неправильні варіанти ✂️" : null;
       return null;
     } },
 
