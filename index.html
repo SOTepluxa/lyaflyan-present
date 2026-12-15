@@ -65,6 +65,12 @@ h1{font-size:2.2em}h2{font-size:1.8em}
 .bubble{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px;margin-top:10px;animation:pop .3s}
 .bubble svg{width:48px;height:48px;flex:none}
 .hidden{display:none!important}
+.prices{display:flex;flex-direction:column;gap:10px}
+.price{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;transition:background .2s}
+.price .pe{font-size:1.6em}.price .pn{flex:1;font-weight:700;text-align:left}
+.price input{font:inherit;font-size:16px;font-weight:700;width:76px;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;text-align:center}
+.price .btn{padding:6px 12px}.price .pm{min-width:86px;font-size:.9em;font-weight:700}
+.price.right{background:#d8f5d0}.price.wrong{animation:shake .4s}
 .riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
@@ -611,24 +617,35 @@ const TASKS = [
       const q = ctx.q; return ctx.used[q] < 2 ? H[q][ctx.used[q]++] : null;
     } },
 
-  { level: 0, loc: "Вітальня", title: "Святкова пам'ять",
-    intro: "Під ялинкою картки лежать сорочкою догори. Знайди всі 6 пар!",
-    win: "Ялинка аж засяяла! ✨",
+  { level: 0, loc: "Вітальня", title: "Вгадай ціну",
+    intro: "Час перевірити, чи знаєш ти ціни в магазині! 🛒 Напиши, скільки коштують ці продукти (у гривнях).",
+    win: "Ти знаєш ціни краще за касира! 🛒✨",
     render(el, done, ctx) {
-      const em = ["🎁", "🎄", "⭐", "🍪", "🧸", "❄️"], cards = shuffle([...em, ...em]);
-      el.innerHTML = `<div class="mem">${cards.map((e, i) => `<button class="mcard" data-i="${i}"><span class="back">?</span><span class="front">${e}</span></button>`).join("")}</div><div class="small">Знайдено пар: <b id="pairs">0</b> / 6</div>`;
-      let open = [], lock = false, found = 0; const btns = [...el.querySelectorAll(".mcard")];
-      btns.forEach(b => b.onclick = () => {
-        if (lock || b.classList.contains("flip") || b.classList.contains("ok")) return;
-        b.classList.add("flip"); SFX.click(); open.push(b);
-        if (open.length < 2) return;
-        lock = true; const [a, c] = open;
-        if (cards[a.dataset.i] === cards[c.dataset.i]) setTimeout(() => { a.classList.add("ok"); c.classList.add("ok"); SFX.pop(); open = []; lock = false; found++; el.querySelector("#pairs").textContent = found; if (found === 6) setTimeout(done, 500); }, 350);
-        else setTimeout(() => { a.classList.remove("flip"); c.classList.remove("flip"); open = []; lock = false; }, 900);
+      const P = [{ n: "Гречка", e: "🌾", a: 100 }, { n: "Салака копчена (довгувата)", e: "🐟", a: 240 }, { n: "Кукурудза", e: "🌽", a: 45 }];
+      ctx.P = P; ctx.ok = [false, false, false]; ctx.used = [0, 0, 0];
+      el.innerHTML = `<div class="prices">${P.map((p, k) => `<form class="price" data-k="${k}"><span class="pe">${p.e}</span><span class="pn">${p.n}</span>
+        <input inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="?"><span class="cur">грн</span><button class="btn">✓</button><span class="pm"></span></form>`).join("")}</div>`;
+      el.querySelectorAll(".price").forEach(f => f.onsubmit = e => {
+        e.preventDefault(); const k = +f.dataset.k; if (ctx.ok[k]) return;
+        const inp = f.querySelector("input"), v = parseInt(inp.value.replace(/\D/g, ""), 10), m = f.querySelector(".pm");
+        if (isNaN(v)) { inp.focus(); return; }
+        if (v === P[k].a) {
+          ctx.ok[k] = true; f.classList.add("right"); inp.disabled = true; f.querySelector("button").remove(); m.textContent = "✅"; SFX.pop();
+          if (ctx.ok.every(Boolean)) setTimeout(done, 700);
+          else { const nx = el.querySelectorAll(".price:not(.right) input")[0]; nx && nx.focus(); }
+        } else {
+          m.textContent = v < P[k].a ? "⬆️ дорожче" : "⬇️ дешевше"; SFX.bad();
+          f.classList.add("wrong"); setTimeout(() => f.classList.remove("wrong"), 500); inp.select();
+        }
       });
-      ctx.peek = () => { btns.forEach(b => b.classList.add("peek")); setTimeout(() => btns.forEach(b => b.classList.remove("peek")), 1600); };
     },
-    hint(ctx, n) { if (n >= 3) return null; ctx.peek(); return "Я на секундочку відкрию всі картки, запам'ятовуй! 👀"; } },
+    hint(ctx) {
+      const k = ctx.ok.findIndex(x => !x); if (k < 0) return null;
+      const p = ctx.P[k], u = ctx.used[k]++;
+      if (u === 0) return `${p.e} ${p.n}: ціна десь між <b>${Math.max(5, p.a - 35)}</b> і <b>${p.a + 25}</b> грн 🤔`;
+      if (u === 1) return `${p.e} ${p.n}: ціна закінчується на <b>${p.a % 10}</b>, і вона ${p.a % 2 ? "непарна" : "парна"}, а в ній ${String(p.a).length} цифри 😉`;
+      return null;
+    } },
 
   { level: 0, loc: "Спальня", title: "Чарівний пазл",
     intro: "На ліжку розсипався пазл! Натисни на два шматочки, щоб поміняти їх місцями, і склади картинку.",
