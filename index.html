@@ -71,6 +71,11 @@ h1{font-size:2.2em}h2{font-size:1.8em}
 .price input{font:inherit;font-size:16px;font-weight:700;width:76px;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;text-align:center}
 .price .btn{padding:6px 12px}.price .pm{min-width:86px;font-size:.9em;font-weight:700}
 .price.right{background:#d8f5d0}.price.wrong{animation:shake .4s}
+.cframe{position:relative;width:100%;max-width:420px;aspect-ratio:16/10;margin:6px auto 10px;border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:#222}
+.cframe img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:filter .6s}
+.cph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:700;text-align:center;background:repeating-linear-gradient(45deg,#555 0 14px,#666 14px 28px)}
+.cframe.noimg .cph{display:flex}.cframe.noimg img{display:none}
+.cart input.wrong{animation:shake .4s}
 .riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
@@ -142,6 +147,7 @@ canvas.game{width:100%;max-width:400px;border:3px solid var(--ink);border-radius
   body.portrait-ok #map{width:900px}
 }
 @media (orientation:landscape) and (max-height:520px){
+  .cframe{max-width:none;width:auto;height:46vh;margin:2px auto 6px}
   #hud{padding:4px 6px;gap:5px}
   .pill{padding:2px 9px;font-size:.75em;box-shadow:0 2px 0 var(--ink)}
   .pill .av{width:22px;height:22px}
@@ -240,6 +246,14 @@ const CONFIG = {
     "Ох-х-х, а далі підвал, а там стеля така низька! 😵 Навіщо нам третій зайвий, та ще й <b>під два метри зросту</b>? 🦒 У нього ж спина болітиме, краще відправимо його додому 🛋️",
     // 7-ме, останнє (після полиць у підвалі)
     "Ну ось і все... Залишився останній вірний помічник 🥺 Вибір у тебе простий: <b>або ти виганяєш і його, або не отримаєш нічого!</b> 😈🎁 Скарб відкриється тільки тоді, коли ти дійдеш до кінця сама.",
+  ],
+  // 3-тє завдання «Вгадай мультик»: поклади скріншоти в папку cartoons/ і впиши правильні відповіді
+  cartoons: [
+    { img: "cartoons/1.jpg", show: "Мультик 1", answers: ["мультик 1"] },
+    { img: "cartoons/2.jpg", show: "Мультик 2", answers: ["мультик 2"] },
+    { img: "cartoons/3.jpg", show: "Мультик 3", answers: ["мультик 3"] },
+    { img: "cartoons/4.jpg", show: "Мультик 4", answers: ["мультик 4"] },
+    { img: "cartoons/5.jpg", show: "Мультик 5", answers: ["мультик 5"] },
   ],
   dogName: "Песик",
   finalWord: "ПОДАРУНОК",
@@ -647,25 +661,37 @@ const TASKS = [
       return null;
     } },
 
-  { level: 0, loc: "Спальня", title: "Чарівний пазл",
-    intro: "На ліжку розсипався пазл! Натисни на два шматочки, щоб поміняти їх місцями, і склади картинку.",
-    win: "Картинка склалася! Та це ж ти! 👑",
+  { level: 0, loc: "Спальня", title: "Вгадай мультик",
+    intro: "Хтось розмив кадри з мультиків! 🫣 Подивись уважно і напиши, що це за мультик або хто на картинці. Всього 5 кадрів.",
+    win: "Ти справжній знавець мультиків! 📺✨",
     render(el, done, ctx) {
-      const img = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#ffc2d6"/></linearGradient></defs><rect width="100" height="100" fill="url(#bg)"/><circle cx="14" cy="14" r="9" fill="#ffd23f" stroke="${INK}" stroke-width="2"/><path d="M86 22 l-7 -7 a4.5 4.5 0 0 1 7 -5 a4.5 4.5 0 0 1 7 5z" fill="#ef476f" stroke="${INK}" stroke-width="1.5"/><path d="M0 88 Q25 80 50 88 T100 88 V100 H0Z" fill="#7bd389" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="86" r="4" fill="#fff" stroke="${INK}" stroke-width="1"/><path d="M88 76 l2.5 5 5.5 .8 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.5 -.8z" fill="#ffd23f" stroke="${INK}" stroke-width="1.2"/><g transform="translate(16,10) scale(.68)">${avatar(HERO)}</g></svg>`);
-      el.innerHTML = `<div class="puzwrap"><div class="puz"></div><div class="puzprev"><div class="small">Має вийти так:</div><img alt="" src="${img}"></div></div><div class="small">Зібрано правильно: <b id="pok">0</b> / 9</div>`;
-      const box = el.querySelector(".puz"); let order, sel = -1;
-      do order = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]); while (order.filter((v, i) => v === i).length > 2);
-      const draw = () => {
-        box.innerHTML = order.map((p, i) => `<button class="pc${i === sel ? " sel" : ""}" data-i="${i}" style="background-position:${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%"></button>`).join("");
-        box.querySelectorAll(".pc").forEach(b => { b.style.backgroundImage = `url("${img}")`; b.onclick = () => pick(+b.dataset.i); });
-        const ok = order.filter((v, i) => v === i).length; el.querySelector("#pok").textContent = ok;
-        if (ok === 9) { sel = -2; SFX.ok(); setTimeout(done, 700); }
+      const C = CONFIG.cartoons; ctx.i = 0; ctx.blur = 14; ctx.used = 0;
+      const show = () => {
+        const c = C[ctx.i]; ctx.blur = 14; ctx.used = 0;
+        el.innerHTML = `<div class="small"><b>Кадр ${ctx.i + 1} з ${C.length}</b></div>
+          <div class="cframe"><img id="cimg" alt="" src="${c.img}" style="filter:blur(${ctx.blur}px)"><div class="cph">📷 Тут буде кадр ${ctx.i + 1}<br><small>${c.img}</small></div></div>
+          <form class="gate cart"><input id="cans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Мультик або герой..."><button class="btn green">✓</button></form><div id="cmsg" class="small"></div>`;
+        const img = el.querySelector("#cimg"); img.onerror = () => img.parentNode.classList.add("noimg");
+        el.querySelector(".cart").onsubmit = e => {
+          e.preventDefault(); const inp = el.querySelector("#cans"), v = norm(inp.value);
+          if (!v) return inp.focus();
+          if (c.answers.some(a => norm(a) === v)) {
+            SFX.pop(); img.style.filter = "none"; el.querySelector("#cmsg").innerHTML = `✅ Так! Це <b>${c.show}</b>`; inp.disabled = true;
+            setTimeout(() => { ctx.i++; ctx.i < C.length ? show() : done(); }, 1500);
+          } else { SFX.bad(); inp.classList.add("wrong"); setTimeout(() => inp.classList.remove("wrong"), 500); inp.select(); el.querySelector("#cmsg").textContent = "Ні, спробуй ще 🙈"; }
+        };
+        ctx.unblur = () => { ctx.blur = Math.max(0, ctx.blur - 6); img.style.filter = `blur(${ctx.blur}px)`; };
+        setTimeout(() => el.querySelector("#cans") && el.querySelector("#cans").focus(), 50);
       };
-      const pick = i => { if (sel === -2) return; if (sel === -1) { sel = i; SFX.click(); } else { [order[sel], order[i]] = [order[i], order[sel]]; sel = -1; SFX.pop(); } draw(); };
-      ctx.fix = () => { const i = order.findIndex((v, k) => v !== k); if (i < 0) return false; const j = order.indexOf(i); [order[i], order[j]] = [order[j], order[i]]; sel = -1; draw(); return true; };
-      draw();
+      show();
     },
-    hint(ctx, n) { if (n >= 4) return null; return ctx.fix() ? "Я поставив(-ла) один шматочок на своє місце 🧩" : null; } },
+    hint(ctx) {
+      const c = CONFIG.cartoons[ctx.i], u = ctx.used++;
+      if (u === 0) { ctx.unblur(); return "Я трошки протер(-ла) картинку, тепер видно краще 🧽"; }
+      if (u === 1) return `Перша літера: <b>${c.show[0]}</b>, а всього літер ${c.show.replace(/[^A-Za-zА-Яа-яІіЇїЄєҐґ]/g, "").length} 😉`;
+      if (u === 2) { ctx.unblur(); return "Ще трошки протер(-ла), майже чисто! ✨"; }
+      return null;
+    } },
 
   { level: 1, loc: "Сарай", title: "Кодовий замок",
     intro: "Двері сараю зачинені на кодовий замок із 4 цифр. Поряд висить пожмакана записка...",
