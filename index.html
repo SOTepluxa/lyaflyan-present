@@ -99,6 +99,7 @@ h1{font-size:2.2em}h2{font-size:1.8em}
 .god{font-size:.95em;padding:8px 10px;background:#fff}
 .god.sel{background:var(--yellow);transform:scale(1.04)}
 .god.right{background:#d8f5d0;opacity:.85}.god.wrong{animation:shake .4s;background:#ffd6d6}
+.cshud{display:flex;justify-content:space-between;background:#1d2733;color:#ffd23f;font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:.9em;margin-bottom:6px}
 .riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
@@ -801,55 +802,33 @@ const TASKS = [
       return ctx.cut() ? "Я прибрав(-ла) два неправильні варіанти ✂️" : null;
     } },
 
-  { level: 1, loc: "Садок", title: "Яблучний дощ",
-    intro: "У садку з яблунь падають яблука! Спіймай 12 штук у кошик, але черв'ячків 🐛 не лови, бо вони з'їдять яблуко!",
-    win: "Повний кошик яблук! 🍎🍏",
+  { level: 1, loc: "Садок", title: "Кіберспорт: CS2",
+    intro: "Час показати, що ти шариш у кіберспорті! 🎮💣 Відповідай на питання про Counter-Strike 2. Помилилася? Нічого страшного, просто обери інший варіант.",
+    win: "GG WP! Ти справжній профі CS2 🏆🎮",
     render(el, done, ctx) {
-      const GOAL = 12, W = 400, H = 440;
-      el.innerHTML = `<div class="score">🧺 <b id="sc">0</b> / ${GOAL}</div><canvas class="game" width="${W}" height="${H}"></canvas><div class="small">Рухай кошик мишкою або пальцем ↔️</div>`;
-      const cv = el.querySelector("canvas"), g = cv.getContext("2d"), sc = el.querySelector("#sc");
-      let bx = W / 2, items = [], score = 0, last = performance.now(), spawn = 0, slowUntil = 0, flash = 0, raf, over = false;
-      const setX = e => { const r = cv.getBoundingClientRect(); bx = Math.max(40, Math.min(W - 40, (e.clientX - r.left) / r.width * W)); };
-      cv.addEventListener("pointermove", setX); cv.addEventListener("pointerdown", setX);
-      const EF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-      function loop(now) {
-        const dt = Math.min(50, now - last) / 16.67; last = now; const sf = now < slowUntil ? .4 : 1;
-        spawn -= dt * sf;
-        if (spawn <= 0) { spawn = 34 + Math.random() * 22; const bad = Math.random() < .23; items.push({ x: 30 + Math.random() * (W - 60), y: 70, v: 2.2 + Math.random() * 1.5 + score * .07, e: bad ? "🐛" : (Math.random() < .5 ? "🍎" : "🍏"), bad }); }
-        const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#bde6ff"); sky.addColorStop(1, "#d9f7c5"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-        g.fillStyle = "#8fd16a"; g.fillRect(0, H - 30, W, 30);
-        g.fillStyle = "#3fa34d"; g.strokeStyle = INK; g.lineWidth = 3;
-        for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(i * 80 + 20, 20, 55, 0, 7); g.fill(); g.stroke(); }
-        g.font = "34px " + EF; g.textAlign = "center"; g.textBaseline = "middle";
-        for (const it of items) {
-          it.y += it.v * dt * sf;
-          if (it.y > H - 75 && it.y < H - 35 && Math.abs(it.x - bx) < 46) {
-            it.hit = true;
-            if (it.bad) { score = Math.max(0, score - 1); SFX.bad(); flash = 12; } else { score++; SFX.pop(); }
-            sc.textContent = score;
-          }
-          if (!it.hit) g.fillText(it.e, it.x, it.y);
-        }
-        items = items.filter(it => !it.hit && it.y < H + 30);
-        // кошик
-        g.fillStyle = flash > 0 ? "#ef476f" : "#d08c4a"; flash = Math.max(0, flash - dt);
-        g.beginPath(); g.moveTo(bx - 46, H - 62); g.lineTo(bx + 46, H - 62); g.lineTo(bx + 34, H - 22); g.lineTo(bx - 34, H - 22); g.closePath(); g.fill(); g.stroke();
-        g.beginPath(); g.arc(bx, H - 62, 34, Math.PI, 0); g.stroke();
-        g.strokeStyle = "#a5652d"; g.beginPath(); g.moveTo(bx - 40, H - 48); g.lineTo(bx + 40, H - 48); g.moveTo(bx - 37, H - 35); g.lineTo(bx + 37, H - 35); g.stroke(); g.strokeStyle = INK;
-        if (now < slowUntil) { g.font = "bold 18px Comfortaa"; g.fillStyle = INK; g.fillText("🐢 повільно...", W / 2, 105); }
-        if (score >= GOAL && !over) { over = true; setTimeout(done, 400); return; }
-        raf = requestAnimationFrame(loop);
-      }
-      raf = requestAnimationFrame(loop);
-      ctx.destroy = () => cancelAnimationFrame(raf);
-      ctx.slow = () => slowUntil = performance.now() + 6000;
-      ctx.add = k => { score = Math.min(GOAL - 1, score + k); sc.textContent = score; };
+      const Q = [
+        { q: "Скільки гравців у кожній команді в класичному матчі CS2?", o: ["4", "5", "6", "10"], a: 1 },
+        { q: "Яка компанія створила Counter-Strike 2?", o: ["Riot Games", "Blizzard", "Valve", "Epic Games"], a: 2 },
+        { q: "Яка з цих карт — легендарна карта Counter-Strike?", o: ["Erangel", "Dust II", "Summoner's Rift", "Ascent"], a: 1 },
+        { q: "Як називається культова снайперська гвинтівка, яку всі обожнюють?", o: ["AK-47", "M4A4", "AWP", "Desert Eagle"], a: 2 },
+        { q: "Скільки раундів треба виграти, щоб перемогти в матчі CS2 (формат MR12)?", o: ["13", "16", "12", "15"], a: 0 },
+        { q: "Як звуть легендарного українського гравця NAVI, якого багато хто вважає найкращим в історії?", o: ["ZywOo", "s1mple", "NiKo", "device"], a: 1 },
+        { q: "Яка команда виграла перший мейджор у CS2 (Копенгаген, 2024)?", o: ["FaZe Clan", "Vitality", "NAVI", "G2"], a: 2 },
+      ];
+      ctx.q = 0;
+      const show = () => {
+        const q = Q[ctx.q];
+        el.innerHTML = `<div class="cshud"><span>CT 🔵 ${ctx.q} : 0 🔴 T</span><span>Раунд ${ctx.q + 1} з ${Q.length}</span></div><p class="riddle">💣 ${q.q}</p>
+          <div class="opts">${q.o.map((o, k) => `<button class="btn opt" data-k="${k}">${o}</button>`).join("")}</div>`;
+        el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+          if (+b.dataset.k === q.a) { b.classList.add("right"); SFX.pop(); setTimeout(() => { ctx.q++; ctx.q < Q.length ? show() : done(); }, 700); }
+          else { b.classList.add("wrong"); SFX.bad(); setTimeout(() => b.classList.remove("wrong"), 500); }
+        });
+        ctx.cut = () => { const bad = [...el.querySelectorAll(".opt")].filter(b => +b.dataset.k !== q.a && b.style.visibility !== "hidden"); if (bad.length < 2) return false; shuffle(bad).slice(0, 2).forEach(b => b.style.visibility = "hidden"); return true; };
+      };
+      show();
     },
-    hint(ctx, n) {
-      if (n === 0 || n === 2) { ctx.slow(); return "Чарівне слово... ПОВІЛЬНО! 🐢 Яблука падатимуть повільніше 6 секунд"; }
-      if (n === 1) { ctx.add(3); return "Я тут назбирав(-ла) 3 яблучка, кидаю тобі в кошик! 🍎🍎🍎"; }
-      return null;
-    } },
+    hint(ctx) { return ctx.cut() ? "Я прибрав(-ла) два неправильні варіанти, як справжній тімейт 🎧" : null; } },
 
   { level: 1, loc: "Вольєр", title: "Нагодуй песика",
     intro: `${CONFIG.dogName} голодний! Він показує, з яких мисок хоче їсти. Запам'ятай порядок і повтори. Три раунди!`,
