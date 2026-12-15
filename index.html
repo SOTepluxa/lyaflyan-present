@@ -76,6 +76,23 @@ h1{font-size:2.2em}h2{font-size:1.8em}
 .cph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:700;text-align:center;background:repeating-linear-gradient(45deg,#555 0 14px,#666 14px 28px)}
 .cframe.noimg .cph{display:flex}.cframe.noimg img{display:none}
 .cart input.wrong{animation:shake .4s}
+.mani{display:flex;gap:18px;align-items:flex-end;justify-content:center;margin:6px 0}
+.sample{position:relative;background:#fff;border:3px dashed var(--pink);border-radius:14px;padding:6px 10px}
+.sample .hide{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:2em;background:#fff0f5;border-radius:12px}
+.sample.hidden .hide{display:flex}
+.hand{display:flex;align-items:flex-end;gap:5px;position:relative;padding-bottom:34px}
+.hand.mini{gap:3px;padding-bottom:16px}
+.fing{width:30px;background:#f6c9a8;border:3px solid var(--ink);border-bottom:0;border-radius:15px 15px 0 0;display:flex;justify-content:center;padding-top:4px;position:relative;z-index:1}
+.hand.mini .fing{width:14px;border-width:2px;padding-top:2px;border-radius:8px 8px 0 0}
+.fing:nth-child(5){transform:rotate(32deg);transform-origin:bottom left;margin-left:6px;margin-bottom:-6px}
+.hand.mini .fing:nth-child(5){margin-left:3px;margin-bottom:-3px}
+.nail{width:20px;height:26px;border:2.5px solid var(--ink);border-radius:10px 10px 6px 6px;cursor:pointer;padding:0}
+.hand.mini .nail{width:9px;height:11px;border-width:1.5px;cursor:default;pointer-events:none}
+.palm{position:absolute;left:-4px;right:30px;bottom:0;height:42px;background:#f6c9a8;border:3px solid var(--ink);border-radius:0 0 26px 26px}
+.hand.mini .palm{height:20px;border-width:2px;right:14px}
+.pal{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.lak{width:34px;height:44px;border:3px solid var(--ink);border-radius:8px 8px 10px 10px;background:linear-gradient(var(--ink) 0 30%,var(--c) 30%);cursor:pointer}
+.lak.on{outline:4px solid var(--yellow);transform:translateY(-4px)}
 .riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
@@ -693,27 +710,39 @@ const TASKS = [
       return null;
     } },
 
-  { level: 1, loc: "Сарай", title: "Кодовий замок",
-    intro: "Двері сараю зачинені на кодовий замок із 4 цифр. Поряд висить пожмакана записка...",
-    win: "Клац! Двері сараю відчинилися 🔓",
-    render(el, done) {
-      const CODE = "2735";
-      el.innerHTML = `<div class="codewrap"><div class="note">📝 «Код складається з відповідей:<ol><li>Скільки лап у курки?</li><li>Скільки днів у тижні?</li><li>Скільки кольорів у світлофора?</li><li>Скільки пальців на одній руці?»</li></ol></div>
-        <div class="lock"><div class="digits">${"<span></span>".repeat(4)}</div>
-        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "🆗"].map(k => `<button class="btn key" data-k="${k}">${k}</button>`).join("")}</div></div></div>`;
-      let v = ""; const ds = [...el.querySelectorAll(".digits span")], box = el.querySelector(".digits");
-      const draw = () => ds.forEach((d, i) => d.textContent = v[i] || "");
-      const check = () => {
-        if (v === CODE) { SFX.ok(); ds.forEach(d => d.style.color = "#ffd23f"); setTimeout(done, 600); }
-        else { SFX.bad(); box.classList.add("shake"); setTimeout(() => { box.classList.remove("shake"); v = ""; draw(); }, 450); }
+  { level: 1, loc: "Сарай", title: "Салон манікюру",
+    intro: "Майстер манікюру залишив картку зі зразком 💅 Обери лак, натискай на нігтики і нафарбуй їх точно як на картці. Два раунди, а в другому зразок покажуть лише на 4 секунди!",
+    win: "Ідеальний манікюр! Тепер ти сама собі майстер 💅✨",
+    render(el, done, ctx) {
+      const COL = [["#e63946", "червоний"], ["#ff8fab", "рожевий"], ["#c77dff", "фіолетовий"], ["#4cc9f0", "блакитний"], ["#ffd23f", "жовтий"], ["#ffffff", "білий"]];
+      const FH = [70, 96, 106, 98, 80]; // висота пальців: мізинець ... великий
+      const hand = (cls, cols, small) => `<div class="hand ${cls}">${FH.map((h, k) => `<div class="fing" style="height:${small ? h * .45 : h}px"><button class="nail" data-k="${k}" style="background:${cols[k] || "#f3d9c6"}"></button></div>`).join("")}<div class="palm"></div></div>`;
+      ctx.round = 0;
+      const start = () => {
+        const target = Array.from({ length: 5 }, () => COL[Math.floor(Math.random() * COL.length)][0]);
+        const cur = [null, null, null, null, null]; let sel = COL[0][0];
+        ctx.target = target; ctx.cur = cur;
+        el.innerHTML = `<div class="small"><b>Раунд ${ctx.round + 1} з 2</b>${ctx.round ? " · запам'ятай зразок!" : ""}</div>
+          <div class="mani"><div class="sample"><div class="small">Зразок 💌</div>${hand("mini", target, true)}<div class="hide">🙈</div></div>
+          <div>${hand("big", cur, false)}</div></div>
+          <div class="pal">${COL.map(([c, n]) => `<button class="lak${c === sel ? " on" : ""}" data-c="${c}" title="${n}" style="--c:${c}"></button>`).join("")}</div>`;
+        const smp = el.querySelector(".sample"), big = el.querySelector(".hand.big");
+        const paint = (k, c) => { cur[k] = c; big.querySelectorAll(".nail")[k].style.background = c; };
+        const check = () => { if (cur.every((c, k) => c === target[k])) { SFX.ok(); confetti(40); el.querySelectorAll("button").forEach(b => b.disabled = true); smp.classList.remove("hidden");
+          setTimeout(() => { ctx.round++; ctx.round < 2 ? start() : done(); }, 1100); } };
+        el.querySelectorAll(".lak").forEach(b => b.onclick = () => { sel = b.dataset.c; el.querySelectorAll(".lak").forEach(x => x.classList.toggle("on", x === b)); SFX.click(); });
+        big.querySelectorAll(".nail").forEach(b => b.onclick = () => { paint(+b.dataset.k, sel); SFX.pop(); check(); });
+        ctx.peek = () => { smp.classList.remove("hidden"); clearTimeout(ctx.ht); ctx.ht = setTimeout(() => smp.classList.add("hidden"), 3000); };
+        ctx.fixOne = () => { const k = cur.findIndex((c, i) => c !== target[i]); if (k < 0) return false; paint(k, target[k]); check(); return true; };
+        if (ctx.round === 1) { clearTimeout(ctx.ht); ctx.ht = setTimeout(() => smp.classList.add("hidden"), 4000); }
       };
-      el.querySelectorAll(".key").forEach(b => b.onclick = () => {
-        const k = b.dataset.k; SFX.click();
-        if (k === "⌫") v = v.slice(0, -1); else if (k === "🆗") { if (v.length === 4) check(); return; } else if (v.length < 4) v += k;
-        draw(); if (v.length === 4) setTimeout(check, 250);
-      });
+      start();
+      ctx.destroy = () => clearTimeout(ctx.ht);
     },
-    hint(ctx, n) { return ["Курочка ходить на двох лапках 🐔", "Світлофор: червоний, жовтий, зелений 🚦", "Порахуй пальчики: ✋", "Пн, Вт, Ср, Чт, Пт, Сб, Нд — порахуй! 📅"][n] || null; } },
+    hint(ctx, n) {
+      if (ctx.round === 1 && n % 2 === 0) { ctx.peek(); return "Ось зразок ще на 3 секунди, запам'ятовуй! 👀"; }
+      return ctx.fixOne() ? "Я нафарбував(-ла) тобі один нігтик правильно 💅" : null;
+    } },
 
   { level: 1, loc: "Турнік", title: "Підтягування",
     intro: "Покажи силу! Тисни кнопку швидко-швидко, щоб підтягнутися до перекладини. Треба 5 підтягувань, і не зупиняйся, бо сили тануть!",
