@@ -93,6 +93,12 @@ h1{font-size:2.2em}h2{font-size:1.8em}
 .pal{display:flex;gap:10px;justify-content:center;margin-top:10px}
 .lak{width:34px;height:44px;border:3px solid var(--ink);border-radius:8px 8px 10px 10px;background:linear-gradient(var(--ink) 0 30%,var(--c) 30%);cursor:pointer}
 .lak.on{outline:4px solid var(--yellow);transform:translateY(-4px)}
+.gods{display:flex;gap:10px;align-items:center;justify-content:center}
+.gods>div:not(.heart){display:flex;flex-direction:column;gap:8px;flex:1;max-width:220px}
+.gods .heart{font-size:2em}
+.god{font-size:.95em;padding:8px 10px;background:#fff}
+.god.sel{background:var(--yellow);transform:scale(1.04)}
+.god.right{background:#d8f5d0;opacity:.85}.god.wrong{animation:shake .4s;background:#ffd6d6}
 .riddle{font-size:1.15em;font-weight:700;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt.right{background:var(--green)}.wrong,.shake{animation:shake .4s}.opt.wrong{background:var(--red);color:#fff}
@@ -744,35 +750,55 @@ const TASKS = [
       return ctx.fixOne() ? "Я нафарбував(-ла) тобі один нігтик правильно 💅" : null;
     } },
 
-  { level: 1, loc: "Турнік", title: "Підтягування",
-    intro: "Покажи силу! Тисни кнопку швидко-швидко, щоб підтягнутися до перекладини. Треба 5 підтягувань, і не зупиняйся, бо сили тануть!",
-    win: "5 підтягувань! Справжня чемпіонка 💪🏆",
+  { level: 1, loc: "Турнік", title: "Кохання на Олімпі",
+    intro: "Боги Олімпу все переплутали! 🏛️💘 Спочатку з'єднай закоханих: натисни на героя ліворуч, а потім на його кохану чи коханого праворуч. Далі буде вікторина про любовні історії міфів.",
+    win: "Сама Афродіта аплодує тобі! 🏛️💘",
     render(el, done, ctx) {
-      el.innerHTML = `<svg class="tur" viewBox="0 0 200 150"><rect x="0" y="130" width="200" height="20" fill="#8fd16a"/><path d="M40 18V140M160 18V140" stroke="#3a86ff" stroke-width="8" stroke-linecap="round"/><path d="M36 26H164" stroke="#9aa5b1" stroke-width="6" stroke-linecap="round"/><path d="M36 26H164" stroke="${INK}" stroke-width="1.5" opacity=".5"/>
-        <g id="tb"><path id="arms" d="" stroke="${INK}" stroke-width="5" stroke-linecap="round" fill="none"/><svg id="th" x="70" y="80" width="60" height="60" viewBox="0 0 100 100">${avatar(HERO)}</svg></g></svg>
-        <div class="pbar"><i id="pf"></i></div><div class="score">💪 <b id="pc">0</b> / 5</div><button class="btn big pink tapbtn" id="tap">Тягни! 💪</button>`;
-      const th = el.querySelector("#th"), arms = el.querySelector("#arms"), pf = el.querySelector("#pf"), pc = el.querySelector("#pc");
-      let p = 0, count = 0, last = performance.now(), slowUntil = 0, raf, over = false;
-      const tap = e => { e.preventDefault(); if (over) return; p += 11; tone(300 + p * 4, .05, "square", 0, .03);
-        if (p >= 100) { p = 0; count++; pc.textContent = count; SFX.pop(); if (count >= 5) { over = true; setTimeout(done, 500); } } };
-      el.querySelector("#tap").addEventListener("pointerdown", tap);
-      function loop(now) {
-        const dt = Math.min(.1, (now - last) / 1000); last = now;
-        p = Math.max(0, p - dt * 19 * (now < slowUntil ? .3 : 1));
-        const y = 82 - p * .66; th.setAttribute("y", y);
-        arms.setAttribute("d", `M86 26 L84 ${y + 34} M114 26 L116 ${y + 34}`);
-        pf.style.width = p + "%"; pf.style.background = now < slowUntil ? "#5bc0eb" : "";
-        if (!over) raf = requestAnimationFrame(loop);
-      }
-      raf = requestAnimationFrame(loop);
-      ctx.destroy = () => cancelAnimationFrame(raf);
-      ctx.slow = () => slowUntil = performance.now() + 8000;
-      ctx.plus = () => { if (count >= 4) return false; count++; pc.textContent = count; return true; };
+      const PAIRS = [["⚡ Зевс", "👑 Гера"], ["💀 Аїд", "🌸 Персефона"], ["🏹 Ерот", "🦋 Психея"], ["🎵 Орфей", "🐍 Еврідіка"], ["🔨 Гефест", "💄 Афродіта"]];
+      const Q = [
+        { q: "З яким богом Афродіта зраджувала свого чоловіка Гефеста?", o: ["Аполлон", "Арес", "Гермес", "Діоніс"], a: 1 },
+        { q: "На кого перетворився Зевс, щоб викрасти красуню Європу?", o: ["На лебедя", "На орла", "На білого бика", "На золотий дощ"], a: 2 },
+        { q: "Хто закохався у власне відображення у воді?", o: ["Нарцис", "Адоніс", "Ганімед", "Ендиміон"], a: 0 },
+        { q: "Аполлон закохався в німфу, а вона, тікаючи від нього, перетворилася на дерево. Хто це?", o: ["Ехо", "Каліпсо", "Дафна", "Медуза"], a: 2 },
+        { q: "Чому Персефона мусить частину року жити в царстві Аїда?", o: ["Програла суперечку", "З'їла зернятка граната", "Так наказав Зевс за покарання", "Загубила свою корону"], a: 1 },
+      ];
+      ctx.stage = 0;
+      const pairs = () => {
+        const L = shuffle(PAIRS.map((p, k) => k)), R = shuffle(PAIRS.map((p, k) => k)); let sel = -1, got = 0;
+        el.innerHTML = `<div class="small"><b>Раунд 1 з 2: Божественні пари</b> · знайдено <span id="gp">0</span> з ${PAIRS.length}</div>
+          <div class="gods"><div>${L.map(k => `<button class="btn god" data-s="l" data-k="${k}">${PAIRS[k][0]}</button>`).join("")}</div>
+          <div class="heart">💘</div><div>${R.map(k => `<button class="btn god" data-s="r" data-k="${k}">${PAIRS[k][1]}</button>`).join("")}</div></div>`;
+        const btn = (side, k) => el.querySelector(`.god[data-s="${side}"][data-k="${k}"]`);
+        const match = k => { [btn("l", k), btn("r", k)].forEach(b => { b.classList.remove("sel"); b.classList.add("right"); b.disabled = true; }); got++; el.querySelector("#gp").textContent = got; SFX.pop(); sel = -1;
+          if (got === PAIRS.length) setTimeout(quiz, 900); };
+        el.querySelectorAll(".god").forEach(b => b.onclick = () => {
+          const k = +b.dataset.k;
+          if (b.dataset.s === "l") { el.querySelectorAll('.god[data-s="l"]').forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = k; SFX.click(); return; }
+          if (sel < 0) { b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 400); return; }
+          if (k === sel) match(k);
+          else { SFX.bad(); b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 500); }
+        });
+        ctx.helpPair = () => { const k = PAIRS.findIndex((p, i) => !btn("l", i).disabled); if (k < 0) return false; match(k); return true; };
+      };
+      const quiz = () => {
+        ctx.stage = 1; ctx.q = 0;
+        const show = () => {
+          const q = Q[ctx.q];
+          el.innerHTML = `<div class="small"><b>Раунд 2 з 2: Вікторина</b> · питання ${ctx.q + 1} з ${Q.length}</div><p class="riddle">🏛️ ${q.q}</p>
+            <div class="opts">${q.o.map((o, k) => `<button class="btn opt" data-k="${k}">${o}</button>`).join("")}</div>`;
+          el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+            if (+b.dataset.k === q.a) { b.classList.add("right"); SFX.pop(); setTimeout(() => { ctx.q++; ctx.q < Q.length ? show() : done(); }, 700); }
+            else { b.classList.add("wrong"); SFX.bad(); setTimeout(() => b.classList.remove("wrong"), 500); }
+          });
+          ctx.cut = () => { const bad = [...el.querySelectorAll(".opt")].filter(b => +b.dataset.k !== q.a && b.style.visibility !== "hidden"); if (bad.length < 2) return false; shuffle(bad).slice(0, 2).forEach(b => b.style.visibility = "hidden"); return true; };
+        };
+        show();
+      };
+      pairs();
     },
-    hint(ctx, n) {
-      if (n === 0 || n === 2) { ctx.slow(); return "Я тебе підстрахую! 8 секунд сили тануть повільніше 💪"; }
-      if (n === 1) return ctx.plus() ? "Одне підтягування зараховую тобі! 😉" : "Ти й так майже все! Ще трошки!";
-      return null;
+    hint(ctx) {
+      if (ctx.stage === 0) return ctx.helpPair() ? "Я з'єднав(-ла) одну пару за тебе 💞" : null;
+      return ctx.cut() ? "Я прибрав(-ла) два неправильні варіанти ✂️" : null;
     } },
 
   { level: 1, loc: "Садок", title: "Яблучний дощ",
