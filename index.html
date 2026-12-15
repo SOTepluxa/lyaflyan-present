@@ -665,9 +665,9 @@ const TASKS = [
     intro: "Хтось розмив кадри з мультиків! 🫣 Подивись уважно і напиши, що це за мультик або хто на картинці. Всього 5 кадрів.",
     win: "Ти справжній знавець мультиків! 📺✨",
     render(el, done, ctx) {
-      const C = CONFIG.cartoons; ctx.i = 0; ctx.blur = 14; ctx.used = 0;
+      const C = CONFIG.cartoons; ctx.i = 0; ctx.blur = 7; ctx.used = 0;
       const show = () => {
-        const c = C[ctx.i]; ctx.blur = 14; ctx.used = 0;
+        const c = C[ctx.i]; ctx.blur = 7; ctx.used = 0;
         el.innerHTML = `<div class="small"><b>Кадр ${ctx.i + 1} з ${C.length}</b></div>
           <div class="cframe"><img id="cimg" alt="" src="${c.img}" style="filter:blur(${ctx.blur}px)"><div class="cph">📷 Тут буде кадр ${ctx.i + 1}<br><small>${c.img}</small></div></div>
           <form class="gate cart"><input id="cans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Мультик або герой..."><button class="btn green">✓</button></form><div id="cmsg" class="small"></div>`;
@@ -680,7 +680,7 @@ const TASKS = [
             setTimeout(() => { ctx.i++; ctx.i < C.length ? show() : done(); }, 1500);
           } else { SFX.bad(); inp.classList.add("wrong"); setTimeout(() => inp.classList.remove("wrong"), 500); inp.select(); el.querySelector("#cmsg").textContent = "Ні, спробуй ще 🙈"; }
         };
-        ctx.unblur = () => { ctx.blur = Math.max(0, ctx.blur - 6); img.style.filter = `blur(${ctx.blur}px)`; };
+        ctx.unblur = () => { ctx.blur = Math.max(0, ctx.blur - 3); img.style.filter = `blur(${ctx.blur}px)`; };
         setTimeout(() => el.querySelector("#cans") && el.querySelector("#cans").focus(), 50);
       };
       show();
