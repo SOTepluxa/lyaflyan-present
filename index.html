@@ -1118,7 +1118,9 @@ function taskDone(t) {
   const last = S.done >= TASKS.length, expel = !last && t > 0 && S.helpers.length > 0;
   S.phase = last ? "final" : expel ? "expel" : nextPhase();
   save(); SFX.win(); confetti(90); renderHud();
-  if (last) return showFinal();
+  if (last) return openModal(`<h1>Ура! ⭐</h1><div class="heroBig">${avSvg(HERO)}</div><p class="intro"><b>${TASKS[t].win}</b></p>
+    <p class="riddle">📦🔦 Твій подарунок захований <b>в одному з ящиків</b> тут, у підвалі. Шукай!</p>
+    <button class="btn big pink" id="nx">Далі ➜</button>`, m => m.querySelector("#nx").onclick = showFinal);
   renderMap();
   openModal(`<h1>Ура! ⭐</h1><div class="heroBig">${avSvg(HERO)}</div><p class="intro"><b>${TASKS[t].win}</b></p>
     ${t === 0 ? `<p class="intro">Це була <b>розминка</b>, тому цього разу всі помічники залишаються 😊<br>Але далі після кожного завдання хтось піде... 😈</p>` : ""}
